@@ -1,0 +1,10 @@
+Changes
+lib/Data/Dig.pm
+LICENSE
+Makefile.PL
+MANIFEST
+MANIFEST.SKIP
+README.md
+t/load.t
+xt/changes.t
+xt/self-audit.t
