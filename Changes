@@ -1,5 +1,9 @@
 Revision history for Data-Dig
 
+0.002  Not Released
+    [Internal]
+    - Move the workflows to actions/checkout@v7, on Node.js 24 (#6)
+
 0.001  Not Released
     [Internal]
     - Set up the distribution, the issue workflow, lint and CI (#2)
