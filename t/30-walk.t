@@ -17,46 +17,40 @@ use Local::Fixture::Record;
 # exceptions
 
 subtest 'dig(..., undef or reference step, ...) throws' => sub {
+    my @functions = (    #
+        { function_name => 'dig',   function => \&dig },
+        { function_name => 'dig_m', function => \&dig_m },
+    );
+
     my $order = Local::Fixture::Record->new( city => 'Oakland' );
 
     my @cases = (
-        {   test_name          => 'dig: an undef step',
-            function           => \&dig,
+        {   test_name          => 'an undef step',
             start              => $order,
             steps              => [ 'no_such_method', undef ],
-            expected_exception => 'dig: step 2 is undef',
+            expected_exception => 'step 2 is undef',
         },
-        {   test_name          => 'dig_m: an undef step',
-            function           => \&dig_m,
-            start              => $order,
-            steps              => [ 'no_such_method', undef ],
-            expected_exception => 'dig_m: step 2 is undef',
-        },
-        {   test_name          => 'dig: a reference step',
-            function           => \&dig,
+        {   test_name          => 'an ARRAY reference step',
             start              => $order,
             steps              => [ 'no_such_method', ['city'] ],
-            expected_exception => 'dig: step 2 is a reference, not a method name, hash key or array index',
+            expected_exception => 'step 2 is a reference, not a method name, hash key or array index',
         },
-        {   test_name          => 'dig_m: a reference step',
-            function           => \&dig_m,
+        {   test_name          => 'a HASH reference step',
             start              => $order,
-            steps              => [ 'no_such_method', {} ],
-            expected_exception => 'dig_m: step 2 is a reference, not a method name, hash key or array index',
+            steps              => [ 'no_such_method', { city => 1 } ],
+            expected_exception => 'step 2 is a reference, not a method name, hash key or array index',
         },
-        {   test_name          => 'dig: a reference step, even when the start is undef',
-            function           => \&dig,
+        {   test_name          => 'a reference step, even when the start is undef',
             start              => undef,
             steps              => [ 'no_such_method', ['city'] ],
-            expected_exception => 'dig: step 2 is a reference, not a method name, hash key or array index',
+            expected_exception => 'step 2 is a reference, not a method name, hash key or array index',
         },
     );
 
-    plan tests => 2 * @cases;
+    plan tests => 2 * @cases * @functions;
 
     for my $case (@cases) {
         my $test_name          = delete $case->{test_name};
-        my $function           = delete $case->{function};
         my $start              = delete $case->{start};
         my $steps              = delete $case->{steps};
         my $expected_exception = delete $case->{expected_exception};
@@ -65,20 +59,26 @@ subtest 'dig(..., undef or reference step, ...) throws' => sub {
             confess "Unrecognized keys: @unrecognized_keys";
         }
 
-        my $lived = eval {
-            $function->( $start, @$steps );
-            1;
-        };
-        my $error = $@;
+        # Each function checks the steps the same way, and names itself in the message
+        for my $function_entry (@functions) {
+            my $function_name = $function_entry->{function_name};
+            my $function      = $function_entry->{function};
 
-        ok( !$lived, "$test_name: dies" );
+            my $lived = eval {
+                $function->( $start, @$steps );
+                1;
+            };
+            my $error = $@;
 
-        # croak reports the line that called the function, in this file; older Carp ends without a period
-        like(
-            $error,
-            qr/\A \Q$expected_exception\E [ ] at [ ] \Q${\__FILE__}\E [ ] line [ ] \d+ \.? \n \z/x,
-            "$test_name: says why"
-        );
+            ok( !$lived, "$function_name: $test_name: dies" );
+
+            # croak reports the line that called the function, in this file; older Carp ends without a period
+            like(
+                $error,
+                qr/\A \Q$function_name: $expected_exception\E [ ] at [ ] \Q${\__FILE__}\E [ ] line [ ] \d+ \.? \n \z/x,
+                "$function_name: $test_name: says why"
+            );
+        }
     }
 };
 
