@@ -1,7 +1,7 @@
 use strict;
 use warnings;
 
-use Test::More tests => 3;
+use Test::More tests => 4;
 
 use Carp qw(confess);
 use FindBin ();
@@ -12,7 +12,6 @@ use lib "$FindBin::Bin/lib";
 use Local::Fixture::BlessedArray;
 use Local::Fixture::OverloadsArrayDeref;
 use Local::Fixture::Record;
-use Local::Test qw(outcome_is);
 
 # What each step does depends only on the step
 
@@ -117,38 +116,82 @@ subtest 'dig_m(..., integer step, ...) throws' => sub {
     }
 };
 
-subtest 'dig_m(..., other step, ...)' => sub {
-    my $customer = Local::Fixture::Record->new( data => { zip => '94612' } );
-
+subtest 'dig_m(..., other step, ...) returns' => sub {
     my @cases = (
-        {   test_name => 'each step is a method call',
-            start     => Local::Fixture::Record->new( customer => Local::Fixture::Record->new( city => 'Oakland' ) ),
-            steps     => [qw(customer city)],
-            expected  => [ returned => 'Oakland' ],
+        {   test_name         => 'each step is a method call',
+            start             => Local::Fixture::Record->new( customer => Local::Fixture::Record->new( city => 'Oakland' ) ),
+            steps             => [qw(customer city)],
+            expected_returned => ['Oakland'],
         },
-        {   test_name => 'a class name as the start calls a class method',
-            start     => 'Local::Fixture::Record',
-            steps     => ['describe'],
-            expected  => [ returned => 'the Local::Fixture::Record class' ],
+        {   test_name         => 'a class name as the start calls a class method',
+            start             => 'Local::Fixture::Record',
+            steps             => ['describe'],
+            expected_returned => ['the Local::Fixture::Record class'],
         },
-        {   test_name => 'a blessed array is called, not indexed',
-            start     => Local::Fixture::BlessedArray->new( 'a', 'b' ),
-            steps     => ['second_element'],
-            expected  => [ returned => 'b' ],
-        },
-        {   test_name => 'a method call on an unblessed hash throws',
-            start     => $customer,
-            steps     => [qw(data zip)],
-            expected  => [ died => q{dig_m: step 2, 'zip': Can't call method "zip" on unblessed reference} ],
-        },
-        {   test_name => 'a method call on an unblessed array throws',
-            start     => [],
-            steps     => ['name'],
-            expected  => [ died => q{dig_m: step 1, 'name': Can't call method "name" on unblessed reference} ],
+        {   test_name         => 'a blessed array is called, not indexed',
+            start             => Local::Fixture::BlessedArray->new( 'a', 'b' ),
+            steps             => ['second_element'],
+            expected_returned => ['b'],
         },
     );
 
     plan tests => scalar @cases;
 
-    outcome_is( function => \&dig_m, %$_ ) for @cases;
+    for my $case (@cases) {
+        my $test_name         = delete $case->{test_name};
+        my $start             = delete $case->{start};
+        my $steps             = delete $case->{steps};
+        my $expected_returned = delete $case->{expected_returned};
+
+        if ( my @unrecognized_keys = sort keys %$case ) {
+            confess "Unrecognized keys: @unrecognized_keys";
+        }
+
+        my @returned = dig_m( $start, @$steps );
+
+        is_deeply( \@returned, $expected_returned, $test_name );
+    }
+};
+
+subtest 'dig_m(..., other step, ...) throws' => sub {
+    my @cases = (
+        {   test_name          => 'a method call on an unblessed hash',
+            start              => Local::Fixture::Record->new( data => { zip => '94612' } ),
+            steps              => [qw(data zip)],
+            expected_exception => q{dig_m: step 2, 'zip': Can't call method "zip" on unblessed reference},
+        },
+        {   test_name          => 'a method call on an unblessed array',
+            start              => [],
+            steps              => ['name'],
+            expected_exception => q{dig_m: step 1, 'name': Can't call method "name" on unblessed reference},
+        },
+    );
+
+    plan tests => 2 * @cases;
+
+    for my $case (@cases) {
+        my $test_name          = delete $case->{test_name};
+        my $start              = delete $case->{start};
+        my $steps              = delete $case->{steps};
+        my $expected_exception = delete $case->{expected_exception};
+
+        if ( my @unrecognized_keys = sort keys %$case ) {
+            confess "Unrecognized keys: @unrecognized_keys";
+        }
+
+        my $lived = eval {
+            dig_m( $start, @$steps );
+            1;
+        };
+        my $error = $@;
+
+        ok( !$lived, "$test_name: dies" );
+
+        # croak reports the line that called dig_m, in this file; older Carp ends without a period
+        like(
+            $error,
+            qr/\A \Q$expected_exception\E [ ] at [ ] \Q${\__FILE__}\E [ ] line [ ] \d+ \.? \n \z/x,
+            "$test_name: says why"
+        );
+    }
 };
