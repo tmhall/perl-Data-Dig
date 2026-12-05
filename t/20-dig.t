@@ -176,6 +176,11 @@ subtest 'dig(unblessed ARRAY, ...) returns' => sub {
             steps             => [qw(5 name)],
             expected_returned => [],
         },
+        {   test_name         => 'an index past the end as the last step gives undef',
+            start             => \@items,
+            steps             => [5],
+            expected_returned => [undef],
+        },
     );
 
     plan tests => scalar @cases;
