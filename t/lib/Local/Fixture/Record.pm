@@ -39,8 +39,9 @@ my %IS_FIELD        = map { $_ => 1 } @FIELDS;
 sub new {
     my ( $class, %fields ) = @_;
 
-    my @unknown_fields = grep { !$IS_FIELD{$_} } sort keys %fields;
-    confess "Unknown fields: @unknown_fields" if @unknown_fields;
+    if ( my @unknown_fields = grep { !$IS_FIELD{$_} } sort keys %fields ) {
+        confess "Unknown fields: @unknown_fields";
+    }
 
     my $new_record = bless {%fields}, $class;
 
