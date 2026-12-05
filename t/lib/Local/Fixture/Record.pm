@@ -1,7 +1,9 @@
 package Local::Fixture::Record;
 
 # A hash-based class to dig through: an accessor per field, and methods that
-# show context, return lists and strings, and throw
+# show context, return lists and strings, and throw. Each field is kept
+# under a private key, _customer for customer, so reading a key by a
+# method's name never finds what the method returns
 
 use strict;
 use warnings;
@@ -19,20 +21,21 @@ sub new {
         confess "Unknown fields: @unknown_fields";
     }
 
-    my $new_record = bless {%fields}, $class;
+    my %private_fields = map { ( "_$_" => $fields{$_} ) } keys %fields;
+    my $new_record     = bless \%private_fields, $class;
 
     return $new_record;
 }
 
 for my $field (@ACCESSOR_FIELDS) {
     no strict 'refs';    ## no critic (ProhibitNoStrict) one accessor per field
-    *{$field} = sub { return $_[0]{$field} };
+    *{$field} = sub { return $_[0]{"_$field"} };
 }
 
 sub tags {
     my ($self) = @_;
 
-    return @{ $self->{tags} };
+    return @{ $self->{_tags} };
 }
 
 # Records the context it was called in, for last_context, under a private key

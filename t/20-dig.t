@@ -60,13 +60,12 @@ subtest 'dig(object or class name, ...) returns' => sub {
 };
 
 subtest 'dig(object or class name, ...) throws' => sub {
-    my $order = Local::Fixture::Record->new( customer => Local::Fixture::Record->new( address => Local::Fixture::Record->new ) );
-
     my @cases = (
-        {   test_name          => 'a blessed hash is never read by key',
-            start              => $order,
-            steps              => [qw(customer address zip)],
-            expected_exception => q{dig: step 3, 'zip': Can't locate object method "zip" via package "Local::Fixture::Record"},
+        {   test_name          => 'a blessed hash is never read by key, even a key it holds',
+            start              => Local::Fixture::Record->new( customer => 'a customer' ),
+            steps              => ['_customer'],
+            expected_exception =>
+                q{dig: step 1, '_customer': Can't locate object method "_customer" via package "Local::Fixture::Record"},
         },
     );
 
