@@ -247,8 +247,8 @@ subtest 'dig(unblessed ARRAY, ...) throws' => sub {
 subtest 'dig(other reference, ...) throws' => sub {
     my @cases = (
         {   test_name          => 'a CODE reference',
-            start              => { run => sub {'ran'} },
-            steps              => [qw(run name)],
+            start              => { code_ref => sub {'ran'} },
+            steps              => [qw(code_ref name)],
             expected_exception => q{dig: step 2, 'name': can't dig into an unblessed CODE reference},
         },
         {   test_name          => 'a SCALAR reference',
