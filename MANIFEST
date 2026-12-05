@@ -7,7 +7,11 @@ MANIFEST.SKIP
 README.md
 t/dig.t
 t/dig_m.t
+t/lib/Local/Autoloaded.pm
+t/lib/Local/DiggableRecord.pm
+t/lib/Local/Listish.pm
 t/lib/Local/Outcome.pm
+t/lib/Local/Pair.pm
 t/lib/Local/Record.pm
 t/load.t
 t/walk.t

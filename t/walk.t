@@ -8,6 +8,8 @@ use FindBin ();
 use Data::Dig qw(dig dig_m);
 
 use lib "$FindBin::Bin/lib";
+use Local::Autoloaded;
+use Local::DiggableRecord;
 use Local::Outcome qw(outcome_is outcome_of);
 use Local::Record;
 
@@ -235,32 +237,3 @@ subtest '$object->dig(...)' => sub {
     is( $order->dig(qw(customer city)),   'Oakland', 'dig works as a method once imported into a class' );
     is( $order->dig_m(qw(customer city)), 'Oakland', 'dig_m works as a method once imported into a class' );
 };
-
-package Local::Autoloaded;
-
-our $AUTOLOAD;
-
-sub new {
-    my ($class) = @_;
-
-    my $new_autoloaded = bless {}, $class;
-
-    return $new_autoloaded;
-}
-
-sub AUTOLOAD {    ## no critic (ProhibitAutoloading) what the test is about
-    my $method = $AUTOLOAD;
-    $method =~ s/.*:://;
-
-    return if $method eq 'DESTROY';
-
-    return "autoloaded $method";
-}
-
-package Local::DiggableRecord;    ## no critic (Modules::ProhibitMultiplePackages) stand-in classes for this file
-
-use Data::Dig qw(dig dig_m);
-
-BEGIN {
-    our @ISA = (q{Local::Record});    ## no critic (ProhibitExplicitISA) parent is not core in Perl 5.8
-}

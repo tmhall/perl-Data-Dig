@@ -8,7 +8,9 @@ use FindBin ();
 use Data::Dig qw(dig_m);
 
 use lib "$FindBin::Bin/lib";
+use Local::Listish;
 use Local::Outcome qw(outcome_is);
+use Local::Pair;
 use Local::Record;
 
 # What each step does depends only on the step
@@ -100,33 +102,3 @@ subtest 'dig_m(..., other step, ...)' => sub {
 
     outcome_is( function => \&dig_m, %$_ ) for @cases;
 };
-
-package Local::Pair;
-
-sub new {
-    my ( $class, $key, $value ) = @_;
-
-    my $new_pair = bless [ $key, $value ], $class;
-
-    return $new_pair;
-}
-
-sub value {
-    my ($self) = @_;
-
-    return $self->[1];
-}
-
-package Local::Listish;    ## no critic (Modules::ProhibitMultiplePackages) stand-in classes for this file
-
-use overload
-    q{@{}}   => sub { return $_[0]->{values} },
-    fallback => 1;
-
-sub new {
-    my ( $class, @values ) = @_;
-
-    my $new_listish = bless { values => \@values }, $class;
-
-    return $new_listish;
-}
