@@ -6,6 +6,12 @@ package Local::Fixture::Record;
 use strict;
 use warnings;
 
+use Carp qw(confess);
+
+my @ACCESSOR_FIELDS = qw(customer address city items data name);
+my @FIELDS          = ( @ACCESSOR_FIELDS, 'tags' );
+my %IS_FIELD        = map { $_ => 1 } @FIELDS;
+
 {
     my $last_context;
 
@@ -33,12 +39,15 @@ use warnings;
 sub new {
     my ( $class, %fields ) = @_;
 
+    my @unknown_fields = grep { !$IS_FIELD{$_} } sort keys %fields;
+    confess "Unknown fields: @unknown_fields" if @unknown_fields;
+
     my $new_record = bless {%fields}, $class;
 
     return $new_record;
 }
 
-for my $field (qw(customer address city items data name)) {
+for my $field (@ACCESSOR_FIELDS) {
     no strict 'refs';    ## no critic (ProhibitNoStrict) one accessor per field
     *{$field} = sub { return $_[0]{$field} };
 }
