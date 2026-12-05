@@ -6,15 +6,21 @@ use strict;
 use warnings;
 
 use overload
-    q{@{}}   => sub { return $_[0]->{values} },
+    q{@{}}   => 'array_ref',
     fallback => 1;
 
 sub new {
     my ( $class, @values ) = @_;
 
-    my $new_listish = bless { values => \@values }, $class;
+    my $new_listish = bless { array_ref => \@values }, $class;
 
     return $new_listish;
+}
+
+sub array_ref {
+    my ($self) = @_;
+
+    return $self->{array_ref};
 }
 
 1;
