@@ -35,8 +35,8 @@ subtest 'dig(..., undef or reference step, ...) throws' => sub {
         {   test_name          => 'dig: a reference step',
             function           => \&dig,
             start              => $order,
-            steps              => [ ['city'] ],
-            expected_exception => 'dig: step 1 is a reference, not a method name, hash key or array index',
+            steps              => [ 'no_such_method', ['city'] ],
+            expected_exception => 'dig: step 2 is a reference, not a method name, hash key or array index',
         },
         {   test_name          => 'dig_m: a reference step',
             function           => \&dig_m,
@@ -47,8 +47,8 @@ subtest 'dig(..., undef or reference step, ...) throws' => sub {
         {   test_name          => 'dig: a reference step, even when the start is undef',
             function           => \&dig,
             start              => undef,
-            steps              => [ ['city'] ],
-            expected_exception => 'dig: step 1 is a reference, not a method name, hash key or array index',
+            steps              => [ 'no_such_method', ['city'] ],
+            expected_exception => 'dig: step 2 is a reference, not a method name, hash key or array index',
         },
     );
 
