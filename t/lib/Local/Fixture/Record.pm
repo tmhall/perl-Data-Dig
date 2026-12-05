@@ -12,30 +12,6 @@ my @ACCESSOR_FIELDS = qw(customer address city items data name);
 my @FIELDS          = ( @ACCESSOR_FIELDS, 'tags' );
 my %IS_FIELD        = map { $_ => 1 } @FIELDS;
 
-{
-    my $last_context;
-
-    sub last_context {
-        my ($class) = @_;
-
-        return $last_context;
-    }
-
-    # Notes the context it was called in, for last_context
-    sub note_context {
-        my ($self) = @_;
-
-        my $wantarray = wantarray;
-
-        $last_context
-            = $wantarray         ? 'list'
-            : defined $wantarray ? 'scalar'
-            :                      'void';
-
-        return $self;
-    }
-}
-
 sub new {
     my ( $class, %fields ) = @_;
 
@@ -57,6 +33,26 @@ sub tags {
     my ($self) = @_;
 
     return @{ $self->{tags} };
+}
+
+# Records the context it was called in, for last_context, under a private key
+sub note_context {
+    my ($self) = @_;
+
+    my $wantarray = wantarray;
+
+    $self->{_last_context}
+        = $wantarray         ? 'list'
+        : defined $wantarray ? 'scalar'
+        :                      'void';
+
+    return $self;
+}
+
+sub last_context {
+    my ($self) = @_;
+
+    return $self->{_last_context};
 }
 
 sub nothing {

@@ -171,14 +171,18 @@ subtest 'dig(...) in each context' => sub {
     for my $function_name (qw(dig dig_m)) {
         my $function = $function_name eq 'dig' ? \&dig : \&dig_m;
 
-        my @list = $function->( $order, qw(note_context customer city) );
-        is( Local::Fixture::Record->last_context, 'scalar', "$function_name: a step before the last runs in scalar context" );
+        # A fresh record for each check, so a step that never ran reads undef
+        my $scalar_order = Local::Fixture::Record->new( customer => Local::Fixture::Record->new( city => 'Oakland' ) );
+        my @list         = $function->( $scalar_order, qw(note_context customer city) );
+        is( $scalar_order->last_context, 'scalar', "$function_name: a step before the last runs in scalar context" );
 
-        @list = $function->( $order, 'note_context' );
-        is( Local::Fixture::Record->last_context, 'list', "$function_name: the last step runs in list context" );
+        my $list_order = Local::Fixture::Record->new;
+        @list = $function->( $list_order, 'note_context' );
+        is( $list_order->last_context, 'list', "$function_name: the last step runs in list context" );
 
-        $function->( $order, 'note_context' );
-        is( Local::Fixture::Record->last_context, 'void', "$function_name: the last step runs in void context" );
+        my $void_order = Local::Fixture::Record->new;
+        $function->( $void_order, 'note_context' );
+        is( $void_order->last_context, 'void', "$function_name: the last step runs in void context" );
     }
 };
 
