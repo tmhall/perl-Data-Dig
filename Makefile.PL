@@ -13,7 +13,7 @@ WriteMakefile(
 
     PREREQ_PM     => {},
     TEST_REQUIRES => {
-        'Test::More' => 0,
+        'Test::More' => '0.96',    # subtest
     },
 
     # meta-spec 1.4, not 2: older MakeMaker (Perl 5.18's 6.66 and before)

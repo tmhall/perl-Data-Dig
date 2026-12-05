@@ -1,5 +1,10 @@
 Revision history for Data-Dig
 
+0.003  Not Released
+    [Added]
+    - dig and dig_m walk a chain of methods, hash keys and array indexes,
+      stopping at the first undef (#1)
+
 0.002  Not Released
     [Internal]
     - Move the workflows to actions/checkout@v7, on Node.js 24 (#6)

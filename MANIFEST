@@ -5,6 +5,11 @@ Makefile.PL
 MANIFEST
 MANIFEST.SKIP
 README.md
+t/dig.t
+t/dig_m.t
+t/lib/Local/Outcome.pm
+t/lib/Local/Record.pm
 t/load.t
+t/walk.t
 xt/changes.t
 xt/self-audit.t
