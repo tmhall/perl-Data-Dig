@@ -209,12 +209,14 @@ Data::Dig - walk a chain of methods, hash keys and array indexes, stopping at th
 
 =head1 DESCRIPTION
 
-Walking a chain of accessors safely is usually written out by hand, as
+Walking a chain of accessors safely is usually written as a guarded chain,
 C<$x && $x-E<gt>a && $x-E<gt>a-E<gt>b>, which calls each link again for every
 step after it. C<dig> and C<dig_m> walk the chain once.
 
-Both follow one rule: they do what the chain written by hand would do, except
-that they return nothing as soon as a link is C<undef>.
+Both follow one rule: each step does what the plain chain,
+C<$x-E<gt>a-E<gt>b>, would do, except that the walk returns nothing as soon as
+a link is C<undef>. Unlike the guarded chain, only C<undef> stops it once it
+has started; see L</Stopping>.
 
 They need no new syntax, and work on Perl 5.8.1 and later.
 
@@ -282,12 +284,13 @@ throws on anything that is not an object or a class name.
 
 A false start, such as C<undef>, C<0> or C<''>, returns nothing: an empty list
 in list context and C<undef> in scalar context. This matches the
-C<$x && ...> guard the call replaces, and a false start could never be dug
-into anyway.
+guarded chain the call replaces, and a false start could never be dug into
+anyway.
 
-After the start, only C<undef> from a step before the last stops the walk. A
-defined false value part-way along, such as C<0> or C<''>, is a broken link,
-and the next step throws, as it would in the chain written by hand.
+After the start, only C<undef> from a step before the last stops the walk.
+Unlike the guarded chain, a defined false value part-way along, such as C<0>
+or C<''>, is not a stop: the next step is taken on it, and throws, as it would
+in the plain chain.
 
 With no steps, the start is returned, unless it is false.
 
@@ -308,8 +311,8 @@ it, call it in scalar context:
 
 =head2 Exceptions
 
-Each step is a plain call, so whatever the chain written by hand would throw,
-these throw too. Nothing is trapped.
+Each step is a plain call, so whatever the plain chain would throw, these
+throw too. Nothing is trapped.
 
 Perl's own errors from the step itself, such as C<Can't locate object method>
 or C<Not an ARRAY reference>, are rethrown with L<Carp/croak>, so they are
@@ -330,7 +333,7 @@ the starting value is.
 =head2 Strings part-way along
 
 Perl takes a string as a class name, so when a step returns a string, the next
-step calls a class method on it, as the chain written by hand would.
+step calls a class method on it, as the plain chain would.
 
 =head1 SEE ALSO
 
