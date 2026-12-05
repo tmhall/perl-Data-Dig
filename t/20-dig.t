@@ -15,7 +15,7 @@ use Local::Fixture::Record;
 
 subtest 'dig(object or class name, ...) returns' => sub {
     my $address  = Local::Fixture::Record->new( city     => 'Oakland' );
-    my $customer = Local::Fixture::Record->new( address  => $address, data => { zip => '94612' } );
+    my $customer = Local::Fixture::Record->new( address  => $address, unblessed_hash => { zip => '94612' } );
     my $order    = Local::Fixture::Record->new( customer => $customer );
 
     my @cases = (
@@ -36,7 +36,7 @@ subtest 'dig(object or class name, ...) returns' => sub {
         },
         {   test_name         => 'an unblessed hash returned by a method is read by key',
             start             => $order,
-            steps             => [qw(customer data zip)],
+            steps             => [qw(customer unblessed_hash zip)],
             expected_returned => ['94612'],
         },
     );

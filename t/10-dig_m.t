@@ -156,8 +156,8 @@ subtest 'dig_m(..., other step, ...) returns' => sub {
 subtest 'dig_m(..., other step, ...) throws' => sub {
     my @cases = (
         {   test_name          => 'a method call on an unblessed hash',
-            start              => Local::Fixture::Record->new( data => { zip => '94612' } ),
-            steps              => [qw(data zip)],
+            start              => Local::Fixture::Record->new( unblessed_hash => { zip => '94612' } ),
+            steps              => [qw(unblessed_hash zip)],
             expected_exception => q{dig_m: step 2, 'zip': Can't call method "zip" on unblessed reference},
         },
         {   test_name          => 'a method call on an unblessed array',

@@ -8,7 +8,7 @@ use warnings;
 
 use Carp qw(confess);
 
-my @ACCESSOR_FIELDS = qw(customer address city items data name);
+my @ACCESSOR_FIELDS = qw(customer address city unblessed_hash name);
 my @FIELDS          = ( @ACCESSOR_FIELDS, 'tags' );
 my %IS_FIELD        = map { $_ => 1 } @FIELDS;
 
