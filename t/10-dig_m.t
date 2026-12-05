@@ -9,8 +9,8 @@ use FindBin ();
 use Data::Dig qw(dig_m);
 
 use lib "$FindBin::Bin/lib";
-use Local::Fixture::Listish;
-use Local::Fixture::Pair;
+use Local::Fixture::BlessedArray;
+use Local::Fixture::OverloadsArrayDeref;
 use Local::Fixture::Record;
 use Local::Test qw(outcome_is);
 
@@ -38,13 +38,13 @@ subtest 'dig_m(..., integer step, ...) returns' => sub {
             steps             => [qw(5 name)],
             expected_returned => [],
         },
-        {   test_name         => 'an index into an array-based object',
-            start             => Local::Fixture::Pair->new( 'color', 'blue' ),
+        {   test_name         => 'an index into a blessed array',
+            start             => Local::Fixture::BlessedArray->new( 'a', 'b' ),
             steps             => [1],
-            expected_returned => ['blue'],
+            expected_returned => ['b'],
         },
         {   test_name         => 'an index into an object that overloads @{}',
-            start             => Local::Fixture::Listish->new( 'a', 'b' ),
+            start             => Local::Fixture::OverloadsArrayDeref->new( 'a', 'b' ),
             steps             => [0],
             expected_returned => ['a'],
         },
@@ -131,10 +131,10 @@ subtest 'dig_m(..., other step, ...)' => sub {
             steps     => ['describe'],
             expected  => [ returned => 'the Local::Fixture::Record class' ],
         },
-        {   test_name => 'an array-based object is called, not indexed',
-            start     => Local::Fixture::Pair->new( 'color', 'blue' ),
-            steps     => ['value'],
-            expected  => [ returned => 'blue' ],
+        {   test_name => 'a blessed array is called, not indexed',
+            start     => Local::Fixture::BlessedArray->new( 'a', 'b' ),
+            steps     => ['second_element'],
+            expected  => [ returned => 'b' ],
         },
         {   test_name => 'a method call on an unblessed hash throws',
             start     => $customer,
