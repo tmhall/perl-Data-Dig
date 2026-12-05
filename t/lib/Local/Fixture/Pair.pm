@@ -1,4 +1,4 @@
-package Local::Pair;
+package Local::Fixture::Pair;
 
 # An array-based class: a key and a value, with a method for the value
 

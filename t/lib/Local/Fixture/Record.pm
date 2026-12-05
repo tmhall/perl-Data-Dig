@@ -1,4 +1,4 @@
-package Local::Record;
+package Local::Fixture::Record;
 
 # A hash-based class to dig through: an accessor per field, and methods that
 # show context, return lists and strings, and throw
@@ -54,7 +54,7 @@ sub nothing {
 }
 
 sub class_name {
-    return 'Local::Record';
+    return 'Local::Fixture::Record';
 }
 
 sub describe {
@@ -70,7 +70,7 @@ sub fail_with_string {
 }
 
 sub fail_with_object {
-    die Local::Record->new( name => 'an exception object' );
+    die Local::Fixture::Record->new( name => 'an exception object' );
 }
 
 1;

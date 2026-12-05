@@ -1,7 +1,8 @@
-package Local::Outcome;
+package Local::Test;
 
-# What a call did, in list context, as one structure to compare with
-# is_deeply: [ returned => @values ] or [ died => $message ]
+# Test helpers for Data::Dig, each imported by name. An outcome is what a
+# call did, in list context, as one structure to compare with is_deeply:
+# [ returned => @values ] or [ died => $message ]
 
 use strict;
 use warnings;

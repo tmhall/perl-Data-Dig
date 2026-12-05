@@ -1,4 +1,4 @@
-package Local::Listish;
+package Local::Fixture::Listish;
 
 # A hash-based class that overloads @{}, so it can be indexed like an array
 

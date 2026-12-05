@@ -8,15 +8,15 @@ use FindBin ();
 use Data::Dig qw(dig);
 
 use lib "$FindBin::Bin/lib";
-use Local::Outcome qw(outcome_is);
-use Local::Record;
+use Local::Fixture::Record;
+use Local::Test qw(outcome_is);
 
 # What each step does depends on the value in hand at that step
 
 subtest 'dig(object or class name, ...)' => sub {
-    my $address  = Local::Record->new( city     => 'Oakland' );
-    my $customer = Local::Record->new( address  => $address, data => { zip => '94612' } );
-    my $order    = Local::Record->new( customer => $customer );
+    my $address  = Local::Fixture::Record->new( city     => 'Oakland' );
+    my $customer = Local::Fixture::Record->new( address  => $address, data => { zip => '94612' } );
+    my $order    = Local::Fixture::Record->new( customer => $customer );
 
     my @cases = (
         {   test_name => 'each step is a method call',
@@ -25,14 +25,14 @@ subtest 'dig(object or class name, ...)' => sub {
             expected  => [ returned => 'Oakland' ],
         },
         {   test_name => 'a class name as the start calls a class method',
-            start     => 'Local::Record',
+            start     => 'Local::Fixture::Record',
             steps     => ['describe'],
-            expected  => [ returned => 'the Local::Record class' ],
+            expected  => [ returned => 'the Local::Fixture::Record class' ],
         },
         {   test_name => 'a string returned part-way is a class name for the next step',
             start     => $order,
             steps     => [qw(class_name describe)],
-            expected  => [ returned => 'the Local::Record class' ],
+            expected  => [ returned => 'the Local::Fixture::Record class' ],
         },
         {   test_name => 'an unblessed hash returned by a method is read by key',
             start     => $order,
@@ -42,7 +42,7 @@ subtest 'dig(object or class name, ...)' => sub {
         {   test_name => 'a blessed hash is never read by key',
             start     => $order,
             steps     => [qw(customer address zip)],
-            expected  => [ died => q{dig: step 3, 'zip': Can't locate object method "zip" via package "Local::Record"} ],
+            expected  => [ died => q{dig: step 3, 'zip': Can't locate object method "zip" via package "Local::Fixture::Record"} ],
         },
     );
 

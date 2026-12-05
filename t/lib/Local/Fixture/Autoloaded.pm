@@ -1,4 +1,4 @@
-package Local::Autoloaded;
+package Local::Fixture::Autoloaded;
 
 # A class whose every method comes from AUTOLOAD, returning its own name
 

@@ -8,16 +8,16 @@ use FindBin ();
 use Data::Dig qw(dig dig_m);
 
 use lib "$FindBin::Bin/lib";
-use Local::Autoloaded;
-use Local::DiggableRecord;
-use Local::Outcome qw(outcome_is outcome_of);
-use Local::Record;
+use Local::Fixture::Autoloaded;
+use Local::Fixture::DiggableRecord;
+use Local::Fixture::Record;
+use Local::Test qw(outcome_is outcome_of);
 
 # What dig and dig_m share: checking the steps, stopping, context and
 # exceptions
 
 subtest 'dig(..., undef or reference step, ...)' => sub {
-    my $order = Local::Record->new( city => 'Oakland' );
+    my $order = Local::Fixture::Record->new( city => 'Oakland' );
 
     my @cases = (
         {   test_name => 'dig: an undef step croaks',
@@ -58,7 +58,7 @@ subtest 'dig(..., undef or reference step, ...)' => sub {
 };
 
 subtest 'dig(false or lone start, ...)' => sub {
-    my $order = Local::Record->new( city => 'Oakland' );
+    my $order = Local::Fixture::Record->new( city => 'Oakland' );
 
     my @cases = (
         {   test_name => 'dig: an undef start returns nothing',
@@ -101,7 +101,7 @@ subtest 'dig(false or lone start, ...)' => sub {
 };
 
 subtest 'dig(..., false value part-way, ...)' => sub {
-    my $order = Local::Record->new( customer => '', city => 0, name => undef );
+    my $order = Local::Fixture::Record->new( customer => '', city => 0, name => undef );
 
     my @cases = (
         {   test_name => q{dig: '' part-way throws, as the chain by hand would},
@@ -153,7 +153,8 @@ subtest 'dig(..., false value part-way, ...)' => sub {
 subtest 'dig(...) in each context' => sub {
     plan tests => 10;
 
-    my $order = Local::Record->new( tags => [qw(new paid)], customer => Local::Record->new( city => 'Oakland' ) );
+    my $order
+        = Local::Fixture::Record->new( tags => [qw(new paid)], customer => Local::Fixture::Record->new( city => 'Oakland' ) );
 
     my @tags = dig( $order, 'tags' );
     is_deeply( \@tags, [qw(new paid)], 'dig: a last step that returns a list, in list context' );
@@ -161,7 +162,7 @@ subtest 'dig(...) in each context' => sub {
     my $tag_count = dig_m( $order, 'tags' );
     is( $tag_count, 2, 'dig_m: a last step that returns a list, in scalar context' );
 
-    my @nothing = dig( Local::Record->new, qw(customer city) );
+    my @nothing = dig( Local::Fixture::Record->new, qw(customer city) );
     is_deeply( \@nothing, [], 'dig: a stop gives an empty list in list context' );
 
     my $nothing = dig( {}, qw(customer city) );
@@ -171,20 +172,20 @@ subtest 'dig(...) in each context' => sub {
         my $function = $function_name eq 'dig' ? \&dig : \&dig_m;
 
         my @list = $function->( $order, qw(note_context customer city) );
-        is( Local::Record->last_context, 'scalar', "$function_name: a step before the last runs in scalar context" );
+        is( Local::Fixture::Record->last_context, 'scalar', "$function_name: a step before the last runs in scalar context" );
 
         @list = $function->( $order, 'note_context' );
-        is( Local::Record->last_context, 'list', "$function_name: the last step runs in list context" );
+        is( Local::Fixture::Record->last_context, 'list', "$function_name: the last step runs in list context" );
 
         $function->( $order, 'note_context' );
-        is( Local::Record->last_context, 'void', "$function_name: the last step runs in void context" );
+        is( Local::Fixture::Record->last_context, 'void', "$function_name: the last step runs in void context" );
     }
 };
 
 subtest 'dig(...) when a step throws' => sub {
     plan tests => 7;
 
-    my $order = Local::Record->new;
+    my $order = Local::Fixture::Record->new;
 
     is_deeply(
         outcome_of( sub { dig( $order, 'fail_with_string' ) } ),
@@ -193,17 +194,17 @@ subtest 'dig(...) when a step throws' => sub {
     );
 
     my $exception = outcome_of( sub { dig_m( $order, 'fail_with_object' ) } )->[1];
-    isa_ok( $exception, 'Local::Record', q{dig_m: a method's exception object} );
+    isa_ok( $exception, 'Local::Fixture::Record', q{dig_m: a method's exception object} );
     is( $exception->name, 'an exception object', 'dig_m: the exception object is rethrown untouched' );
 
-    is( dig( Local::Autoloaded->new, 'anything' ), 'autoloaded anything', 'dig: a method from AUTOLOAD is called' );
+    is( dig( Local::Fixture::Autoloaded->new, 'anything' ), 'autoloaded anything', 'dig: a method from AUTOLOAD is called' );
 
     # Older Carp ends a croak without a period, and, depending on its
     # version, may add the last filehandle read
     my $line                 = __LINE__ + 1;
     my $missing_method_error = eval { dig( $order, q{missing} ); 1 } ? q{lived} : $@;
-    my $missing_method       = q{dig: step 1, 'missing': Can't locate object method "missing" via package "Local::Record"};
-    my $at_line              = qr{ [ ] at [ ] \Q${\__FILE__}\E [ ] line [ ] $line }x;
+    my $missing_method = q{dig: step 1, 'missing': Can't locate object method "missing" via package "Local::Fixture::Record"};
+    my $at_line        = qr{ [ ] at [ ] \Q${\__FILE__}\E [ ] line [ ] $line }x;
     like(
         $missing_method_error,
         qr{ \A \Q$missing_method\E $at_line \.? \n \z }x,
@@ -232,7 +233,7 @@ subtest 'dig(...) when a step throws' => sub {
 subtest '$object->dig(...)' => sub {
     plan tests => 2;
 
-    my $order = Local::DiggableRecord->new( customer => Local::Record->new( city => 'Oakland' ) );
+    my $order = Local::Fixture::DiggableRecord->new( customer => Local::Fixture::Record->new( city => 'Oakland' ) );
 
     is( $order->dig(qw(customer city)),   'Oakland', 'dig works as a method once imported into a class' );
     is( $order->dig_m(qw(customer city)), 'Oakland', 'dig_m works as a method once imported into a class' );
