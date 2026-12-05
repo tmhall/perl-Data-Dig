@@ -133,7 +133,9 @@ subtest 'dig_m(..., other step, ...) returns' => sub {
             steps             => ['describe'],
             expected_returned => ['the Local::Fixture::Record class'],
         },
-        {   test_name         => 'a blessed array is called, not indexed',
+
+        # Indexing would numify the step to 0 and return 'a'
+        {   test_name         => 'a step that is not an integer is a method call, even on a blessed array',
             start             => Local::Fixture::BlessedArray->new( 'a', 'b' ),
             steps             => ['second_element'],
             expected_returned => ['b'],
