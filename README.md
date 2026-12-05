@@ -3,8 +3,16 @@
 Walk a chain of methods, hash keys and array indexes, stopping at the first
 undef.
 
-Not written yet: the design is in
-[issue #1](https://github.com/tmhall/perl-Data-Dig/issues/1).
+    use Data::Dig qw(dig dig_m);
+
+    # Instead of $order && $order->customer && $order->customer->address ...
+    my $city = dig( $order, qw(customer address city) );
+
+`dig` calls a method on an object, reads a key from an unblessed hash and an
+index from an unblessed array, deciding at each step from the value in hand.
+`dig_m` treats every integer step as an array index and every other step as a
+method call. Both work on Perl 5.8.1 and later. See the POD in
+`lib/Data/Dig.pm` for the details.
 
 # INSTALLATION
 

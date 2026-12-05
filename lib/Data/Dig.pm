@@ -3,7 +3,176 @@ package Data::Dig;
 use strict;
 use warnings;
 
-our $VERSION = '0.002';
+our $VERSION = '0.003';
+
+BEGIN {
+    our @EXPORT_OK = qw(dig dig_m);
+}
+
+use Exporter 5.57 qw(import);    # first, so a module loaded below can import from this one
+use Carp qw(confess croak);
+use Scalar::Util qw(blessed);
+
+sub dig {
+    my ( $start, @steps ) = @_;
+
+    return _walk(
+        function  => 'dig',
+        take_step => \&_dig_step,
+        start     => $start,
+        steps     => \@steps,
+    );
+}
+
+sub dig_m {
+    my ( $start, @steps ) = @_;
+
+    return _walk(
+        function  => 'dig_m',
+        take_step => \&_dig_m_step,
+        start     => $start,
+        steps     => \@steps,
+    );
+}
+
+# Called in the caller's context, which the last step inherits
+sub _walk {
+    my %args = @_;
+
+    my $function  = delete $args{function};
+    my $take_step = delete $args{take_step};
+    my $start     = delete $args{start};
+    my $steps     = delete $args{steps};
+
+    confess "Unrecognized parameters: @{[ keys %args ]}" if keys %args;
+
+    for my $i ( 0 .. $#$steps ) {
+        my $step_number = $i + 1;
+
+        if ( !defined $steps->[$i] ) {
+            croak "$function: step $step_number is undef";
+        }
+
+        if ( ref $steps->[$i] ) {
+            croak "$function: step $step_number is a reference, not a method name, hash key or array index";
+        }
+    }
+
+    return        if !$start;
+    return $start if !@$steps;
+
+    my @steps_before_last = @$steps;
+    my $last_step         = pop @steps_before_last;
+
+    my $value = $start;
+
+    for my $i ( 0 .. $#steps_before_last ) {
+        $value = _take_step_in_context(
+            function    => $function,
+            take_step   => $take_step,
+            value       => $value,
+            step        => $steps_before_last[$i],
+            step_number => $i + 1,
+        );
+
+        return if !defined $value;
+    }
+
+    return _take_step_in_context(
+        function    => $function,
+        take_step   => $take_step,
+        value       => $value,
+        step        => $last_step,
+        step_number => scalar @$steps,
+    );
+}
+
+# One step, in the caller's context. Perl's own errors from the step itself
+# are croaked from the caller's line, naming the step; the rest pass untouched.
+sub _take_step_in_context {
+    my %args = @_;
+
+    my $function    = delete $args{function};
+    my $take_step   = delete $args{take_step};
+    my $value       = delete $args{value};
+    my $step        = delete $args{step};
+    my $step_number = delete $args{step_number};
+
+    confess "Unrecognized parameters: @{[ keys %args ]}" if keys %args;
+
+    my $wantarray = wantarray;
+    my @result;
+
+    my $lived = eval {
+        if ($wantarray) {
+            @result = $take_step->( $value, $step );
+
+        } elsif ( defined $wantarray ) {
+            $result[0] = $take_step->( $value, $step );
+
+        } else {
+            $take_step->( $value, $step );
+        }
+
+        1;
+    };
+
+    if ( !$lived ) {
+        my $error = $@;
+
+        my $at_this_file = qr/
+            [ ] at [ ] \Q${\__FILE__}\E [ ] line [ ] \d+
+            (?: , [ ] <[^>]*> [ ] (?: line | chunk ) [ ] \d+ )?    # last filehandle read
+            \.\n \z
+        /x;
+
+        if ( !ref $error && $error =~ s/$at_this_file// ) {
+            croak "$function: step $step_number, '$step': $error";
+        }
+
+        die $error;
+    }
+
+    return $wantarray ? @result : $result[0];
+}
+
+sub _dig_step {
+    my ( $value, $step ) = @_;
+
+    my $ref = ref $value;
+
+    if ( !$ref || blessed $value ) {
+        return $value->$step;
+    }
+
+    if ( $ref eq 'HASH' ) {
+        return $value->{$step};
+    }
+
+    if ( $ref eq 'ARRAY' ) {
+        die 'not an array index, and the value is an unblessed ARRAY reference' if !_is_array_index($step);
+
+        return $value->[$step];
+    }
+
+    die "can't dig into an unblessed $ref reference";
+}
+
+sub _dig_m_step {
+    my ( $value, $step ) = @_;
+
+    if ( _is_array_index($step) ) {
+        return $value->[$step];
+    }
+
+    return $value->$step;
+}
+
+sub _is_array_index {
+    my ($step) = @_;
+
+    return $step =~ /\A-?[0-9]+\z/;
+}
 
 1;
 
@@ -13,9 +182,167 @@ __END__
 
 Data::Dig - walk a chain of methods, hash keys and array indexes, stopping at the first undef
 
+=head1 SYNOPSIS
+
+    use Data::Dig qw(dig dig_m);
+
+    # Instead of
+    my $city = $order
+        && $order->customer
+        && $order->customer->address
+        && $order->customer->address->city;
+
+    # write
+    my $city = dig( $order, qw(customer address city) );
+
+    # A method that returns a decoded JSON hash, then a key in it
+    my $zip = dig( $order, qw(customer profile postal_code) );
+
+    # Steps that are always methods, or array indexes
+    my $first_item_name = dig_m( $order, qw(items 0 name) );
+
+    # As a method, once imported into a class
+    package My::Order;
+    use Data::Dig qw(dig);
+    ...
+    my $city = $order->dig(qw(customer address city));
+
 =head1 DESCRIPTION
 
-Not written yet.
+Walking a chain of accessors safely is usually written as a guarded chain,
+C<$x && $x-E<gt>a && $x-E<gt>a-E<gt>b>, which calls each link again for every
+step after it. C<dig> and C<dig_m> walk the chain once.
+
+Both follow one rule: each step does what the plain chain,
+C<$x-E<gt>a-E<gt>b>, would do, except that the walk returns nothing as soon as
+a link is C<undef>. Unlike the guarded chain, only C<undef> stops it once it
+has started; see L</Stopping>.
+
+They need no new syntax, and work on Perl 5.8.1 and later.
+
+=head1 FUNCTIONS
+
+Neither function is exported by default. Ask for them by name:
+
+    use Data::Dig qw(dig dig_m);
+
+Each takes a starting value and a list of steps. The list may be empty, and it
+may come from data, as in C<dig( $obj, @$steps )>.
+
+Either one also works as a method once imported into a class, since the
+invocant is then the starting value: C<$obj-E<gt>dig(qw(a b c))>.
+
+=head2 dig
+
+    my $value = dig( $start, @steps );
+
+The value in hand at each step, not only the starting one, decides what the
+step does:
+
+=over 4
+
+=item * A blessed object, or a string, which Perl takes as a class name: the
+step is a method call, C<$value-E<gt>$step>.
+
+=item * An unblessed HASH reference: the step is a key, C<$value-E<gt>{$step}>,
+even when it looks like an integer.
+
+=item * An unblessed ARRAY reference: the step must be an integer, which may be
+negative, and is an index, C<$value-E<gt>[$step]>. Any other step croaks, where
+Perl would quietly read index 0.
+
+=item * Any other reference croaks.
+
+=back
+
+So a method can hand back a decoded JSON hash and the walk carries on into it.
+A blessed hash is never read by key, only through its methods. Walking never
+autovivifies, and a missing key stops the walk just as a key holding C<undef>
+does.
+
+=head2 dig_m
+
+    my $value = dig_m( $start, @steps );
+
+Every step means the same thing whatever the data holds:
+
+=over 4
+
+=item * An integer step, which may be negative, such as C<0> or C<-1>, is
+always an array index, C<$value-E<gt>[$step]>. This works on array
+references, array-based objects and objects that overload C<@{}>, and throws
+on anything else.
+
+=item * Any other step is always a method call, C<$value-E<gt>$step>, and
+throws on anything that is not an object or a class name.
+
+=back
+
+=head1 BEHAVIOR SHARED BY BOTH
+
+=head2 Stopping
+
+A false start, such as C<undef>, C<0> or C<''>, returns nothing: an empty list
+in list context and C<undef> in scalar context. This matches the
+guarded chain the call replaces, and a false start could never be dug into
+anyway.
+
+After the start, only C<undef> from a step before the last stops the walk.
+Unlike the guarded chain, a defined false value part-way along, such as C<0>
+or C<''>, is not a stop: the next step is taken on it, and throws, as it would
+in the plain chain.
+
+With no steps, the start is returned, unless it is false.
+
+=head2 Context
+
+Every step before the last runs in scalar context. The last step runs in the
+caller's context, and its result is returned as it is, so a method that
+returns a list still does.
+
+That means a call in list context can return an empty list. When building a
+hash or a list of arguments, where an empty list would shift every pair after
+it, call it in scalar context:
+
+    my %row = (
+        city => scalar dig( $order, qw(customer address city) ),
+        zip  => scalar dig( $order, qw(customer address zip) ),
+    );
+
+=head2 Exceptions
+
+Each step is a plain call, so whatever the plain chain would throw, these
+throw too. Nothing is trapped.
+
+Perl's own errors from the step itself, such as C<Can't locate object method>
+or C<Not an ARRAY reference>, are rethrown with L<Carp/croak>, so they are
+reported from the caller's line. The message names the function, the step's
+number, counting from 1, and the step:
+
+    dig: step 2, 'address': Can't locate object method "address" via package "My::Customer" at order.pl line 12.
+
+Every other exception, such as a C<die> inside a method, or an exception
+object, is rethrown untouched.
+
+No step checks C<can> first, as that would break classes that rely on
+C<AUTOLOAD>.
+
+A step that is C<undef> or a reference croaks before the walk starts, whatever
+the starting value is.
+
+=head2 Strings part-way along
+
+Perl takes a string as a class name, so when a step returns a string, the next
+step calls a class method on it, as the plain chain would.
+
+=head1 SEE ALSO
+
+L<Syntax::Infix::OptionalChain> adds a C<?-E<gt>> operator for Perl 5.38 and
+later.
+
+L<Try::Chain> has one code-ref method per kind of step, and a block form.
+
+L<Data::Diver> walks nested hashes and arrays, but calls no methods.
 
 =head1 AUTHOR
 
