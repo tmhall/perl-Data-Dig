@@ -20,7 +20,7 @@ code_audit_ok(
 code_audit_ok(
     name         => 'every test file uses strict and warnings',
     paths        => [ 't', 'xt' ],
-    include_exts => ['t'],
+    include_exts => [ 't', 'pl' ],
     rules        => [
         { name => 'missing use strict',   pattern => qr/\A (?! .* ^use[ ]strict; )/xs },
         { name => 'missing use warnings', pattern => qr/\A (?! .* ^use[ ]warnings; )/xs },
@@ -31,9 +31,10 @@ code_audit_ok(
 code_audit_ok(
     name         => 'every test file declares its plan',
     paths        => [ 't', 'xt' ],
-    include_exts => ['t'],
+    include_exts => [ 't', 'pl' ],
     rules        => [
-        { name => 'no tests => N plan', pattern => qr/\A (?! .* \b tests \s* => \s* \d )/xs },
+        # unless it execs a shared test script, which declares the plan
+        { name => 'no tests => N plan', pattern => qr/\A (?! .* (?: \b tests \s* => \s* \d | ^ \s* exec \b ) )/xms },
         { name => 'uses done_testing',  pattern => qr/^ \s* done_testing \b/x },
     ],
     )
@@ -42,7 +43,7 @@ code_audit_ok(
 code_audit_ok(
     name         => 'tests use only the public interface',
     paths        => [ 't', 'xt' ],
-    include_exts => ['t'],
+    include_exts => [ 't', 'pl' ],
     pattern      => qr/ \b Data::Dig:: _ \w /x,
     )
     or diag 'Test behavior through dig, dig_m and what they return, not through private subs.';
