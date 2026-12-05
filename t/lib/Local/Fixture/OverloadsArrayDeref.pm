@@ -6,14 +6,19 @@ package Local::Fixture::OverloadsArrayDeref;
 use strict;
 use warnings;
 
+use Carp qw(confess);
 use overload
     q{@{}}   => 'array_ref',
     fallback => 1;
 
 sub new {
-    my ( $class, @values ) = @_;
+    my ( $class, %fields ) = @_;
 
-    my $new_overloading_object = bless { array_ref => \@values }, $class;
+    if ( my @unknown_fields = grep { $_ ne 'array_ref' } sort keys %fields ) {
+        confess "Unknown fields: @unknown_fields";
+    }
+
+    my $new_overloading_object = bless {%fields}, $class;
 
     return $new_overloading_object;
 }

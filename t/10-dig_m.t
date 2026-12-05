@@ -44,7 +44,7 @@ subtest 'dig_m(..., integer step, ...) returns' => sub {
             expected_returned => ['b'],
         },
         {   test_name         => 'an index into an object that overloads @{}',
-            start             => Local::Fixture::OverloadsArrayDeref->new( 'a', 'b' ),
+            start             => Local::Fixture::OverloadsArrayDeref->new( array_ref => [ 'a', 'b' ] ),
             steps             => [0],
             expected_returned => ['a'],
         },
