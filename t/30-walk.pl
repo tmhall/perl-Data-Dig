@@ -169,7 +169,7 @@ subtest "$function_name(..., false value part-way, ...) throws" => sub {
     my $order = Local::Fixture::Record->new( customer => '' );
 
     my @cases = (
-        {   test_name          => q{'' part-way, as the chain by hand would},
+        {   test_name          => q{'' part-way is not a stop, and the next step is taken},
             start              => $order,
             steps              => [qw(customer address)],
             expected_exception => q{step 2, 'address': Can't call method "address" without a package or object reference},
@@ -216,10 +216,14 @@ subtest "$function_name(..., 0 part-way, ...) throws" => sub {
     };
     my $error = $@;
 
-    ok( !$lived, '0 part-way dies, as the chain by hand would' );
+    ok( !$lived, '0 part-way is not a stop, and the next step is taken: dies' );
 
     # Perl's message for 0->method differs between versions, so only its start is checked
-    like( $error, qr/\A \Q$function_name\E: [ ] step [ ] 2, [ ] 'address': [ ] Can't [ ] /x, '0 part-way says which step' );
+    like(
+        $error,
+        qr/\A \Q$function_name\E: [ ] step [ ] 2, [ ] 'address': [ ] Can't [ ] /x,
+        '0 part-way is not a stop, and the next step is taken: says which step'
+    );
 };
 
 subtest "$function_name(...) in each context" => sub {
