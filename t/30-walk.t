@@ -16,7 +16,7 @@ use Local::Fixture::Record;
 # What dig and dig_m share: checking the steps, stopping, context and
 # exceptions
 
-subtest 'dig(..., undef or reference step, ...) throws' => sub {
+subtest 'dig[_m](..., undef or reference step, ...) throws' => sub {
     my @functions = (    #
         { function_name => 'dig',   function => \&dig },
         { function_name => 'dig_m', function => \&dig_m },
@@ -82,7 +82,7 @@ subtest 'dig(..., undef or reference step, ...) throws' => sub {
     }
 };
 
-subtest 'dig(false or lone start, ...) returns' => sub {
+subtest 'dig[_m](false or lone start, ...) returns' => sub {
     my $order = Local::Fixture::Record->new( city => 'Oakland' );
 
     my @cases = (
@@ -137,7 +137,7 @@ subtest 'dig(false or lone start, ...) returns' => sub {
     }
 };
 
-subtest 'dig(..., false value part-way, ...) returns' => sub {
+subtest 'dig[_m](..., false value part-way, ...) returns' => sub {
     my $order = Local::Fixture::Record->new( city => 0, name => undef );
 
     my @cases = (
@@ -180,7 +180,7 @@ subtest 'dig(..., false value part-way, ...) returns' => sub {
     }
 };
 
-subtest 'dig(..., false value part-way, ...) throws' => sub {
+subtest 'dig[_m](..., false value part-way, ...) throws' => sub {
     my $order = Local::Fixture::Record->new( customer => '' );
 
     my @cases = (
@@ -245,7 +245,7 @@ subtest 'dig(..., 0 part-way, ...) throws' => sub {
     like( $error, qr/\A dig: [ ] step [ ] 2, [ ] 'address': [ ] Can't [ ] /x, 'dig: 0 part-way says which step' );
 };
 
-subtest 'dig(...) in each context' => sub {
+subtest 'dig[_m](...) in each context' => sub {
     plan tests => 11;
 
     my $order
@@ -284,7 +284,7 @@ subtest 'dig(...) in each context' => sub {
     }
 };
 
-subtest 'dig(...) when a step throws' => sub {
+subtest 'dig[_m](...) when a step throws' => sub {
     plan tests => 7;
 
     my $order = Local::Fixture::Record->new;
