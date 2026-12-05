@@ -1,8 +1,9 @@
 use strict;
 use warnings;
 
-use Test::More tests => 6;
+use Test::More tests => 8;
 
+use Carp qw(confess);
 use FindBin ();
 
 use Data::Dig qw(dig dig_m);
@@ -11,147 +12,241 @@ use lib "$FindBin::Bin/lib";
 use Local::Fixture::Autoloaded;
 use Local::Fixture::DiggableRecord;
 use Local::Fixture::Record;
-use Local::Test qw(outcome_is outcome_of);
 
 # What dig and dig_m share: checking the steps, stopping, context and
 # exceptions
 
-subtest 'dig(..., undef or reference step, ...)' => sub {
+subtest 'dig(..., undef or reference step, ...) throws' => sub {
     my $order = Local::Fixture::Record->new( city => 'Oakland' );
 
     my @cases = (
-        {   test_name => 'dig: an undef step croaks',
-            function  => \&dig,
-            start     => $order,
-            steps     => [ 'customer', undef ],
-            expected  => [ died => 'dig: step 2 is undef' ],
+        {   test_name          => 'dig: an undef step',
+            function           => \&dig,
+            start              => $order,
+            steps              => [ 'customer', undef ],
+            expected_exception => 'dig: step 2 is undef',
         },
-        {   test_name => 'dig_m: an undef step croaks',
-            function  => \&dig_m,
-            start     => $order,
-            steps     => [undef],
-            expected  => [ died => 'dig_m: step 1 is undef' ],
+        {   test_name          => 'dig_m: an undef step',
+            function           => \&dig_m,
+            start              => $order,
+            steps              => [undef],
+            expected_exception => 'dig_m: step 1 is undef',
         },
-        {   test_name => 'dig: a reference step croaks',
-            function  => \&dig,
-            start     => $order,
-            steps     => [ ['city'] ],
-            expected  => [ died => 'dig: step 1 is a reference, not a method name, hash key or array index' ],
+        {   test_name          => 'dig: a reference step',
+            function           => \&dig,
+            start              => $order,
+            steps              => [ ['city'] ],
+            expected_exception => 'dig: step 1 is a reference, not a method name, hash key or array index',
         },
-        {   test_name => 'dig_m: a reference step croaks',
-            function  => \&dig_m,
-            start     => $order,
-            steps     => [ 'city', {} ],
-            expected  => [ died => 'dig_m: step 2 is a reference, not a method name, hash key or array index' ],
+        {   test_name          => 'dig_m: a reference step',
+            function           => \&dig_m,
+            start              => $order,
+            steps              => [ 'city', {} ],
+            expected_exception => 'dig_m: step 2 is a reference, not a method name, hash key or array index',
         },
-        {   test_name => 'dig: a reference step croaks even when the start is undef',
-            function  => \&dig,
-            start     => undef,
-            steps     => [ ['city'] ],
-            expected  => [ died => 'dig: step 1 is a reference, not a method name, hash key or array index' ],
+        {   test_name          => 'dig: a reference step, even when the start is undef',
+            function           => \&dig,
+            start              => undef,
+            steps              => [ ['city'] ],
+            expected_exception => 'dig: step 1 is a reference, not a method name, hash key or array index',
+        },
+    );
+
+    plan tests => 2 * @cases;
+
+    for my $case (@cases) {
+        my $test_name          = delete $case->{test_name};
+        my $function           = delete $case->{function};
+        my $start              = delete $case->{start};
+        my $steps              = delete $case->{steps};
+        my $expected_exception = delete $case->{expected_exception};
+
+        if ( my @unrecognized_keys = sort keys %$case ) {
+            confess "Unrecognized keys: @unrecognized_keys";
+        }
+
+        my $lived = eval {
+            $function->( $start, @$steps );
+            1;
+        };
+        my $error = $@;
+
+        ok( !$lived, "$test_name: dies" );
+
+        # croak reports the line that called the function, in this file; older Carp ends without a period
+        like(
+            $error,
+            qr/\A \Q$expected_exception\E [ ] at [ ] \Q${\__FILE__}\E [ ] line [ ] \d+ \.? \n \z/x,
+            "$test_name: says why"
+        );
+    }
+};
+
+subtest 'dig(false or lone start, ...) returns' => sub {
+    my $order = Local::Fixture::Record->new( city => 'Oakland' );
+
+    my @cases = (
+        {   test_name         => 'dig: an undef start returns nothing',
+            function          => \&dig,
+            start             => undef,
+            steps             => ['city'],
+            expected_returned => [],
+        },
+        {   test_name         => 'dig: a start of 0 returns nothing',
+            function          => \&dig,
+            start             => 0,
+            steps             => ['city'],
+            expected_returned => [],
+        },
+        {   test_name         => q{dig_m: a start of '' returns nothing},
+            function          => \&dig_m,
+            start             => '',
+            steps             => ['city'],
+            expected_returned => [],
+        },
+        {   test_name         => 'dig: no steps returns the start',
+            function          => \&dig,
+            start             => $order,
+            steps             => [],
+            expected_returned => [$order],
+        },
+        {   test_name         => 'dig_m: no steps and a false start returns nothing',
+            function          => \&dig_m,
+            start             => 0,
+            steps             => [],
+            expected_returned => [],
         },
     );
 
     plan tests => scalar @cases;
 
-    outcome_is(%$_) for @cases;
+    for my $case (@cases) {
+        my $test_name         = delete $case->{test_name};
+        my $function          = delete $case->{function};
+        my $start             = delete $case->{start};
+        my $steps             = delete $case->{steps};
+        my $expected_returned = delete $case->{expected_returned};
+
+        if ( my @unrecognized_keys = sort keys %$case ) {
+            confess "Unrecognized keys: @unrecognized_keys";
+        }
+
+        my @returned = $function->( $start, @$steps );
+
+        is_deeply( \@returned, $expected_returned, $test_name );
+    }
 };
 
-subtest 'dig(false or lone start, ...)' => sub {
-    my $order = Local::Fixture::Record->new( city => 'Oakland' );
+subtest 'dig(..., false value part-way, ...) returns' => sub {
+    my $order = Local::Fixture::Record->new( city => 0, name => undef );
 
     my @cases = (
-        {   test_name => 'dig: an undef start returns nothing',
-            function  => \&dig,
-            start     => undef,
-            steps     => ['city'],
-            expected  => ['returned'],
+        {   test_name         => 'dig: undef part-way returns nothing',
+            function          => \&dig,
+            start             => $order,
+            steps             => [qw(name length)],
+            expected_returned => [],
         },
-        {   test_name => 'dig: a start of 0 returns nothing',
-            function  => \&dig,
-            start     => 0,
-            steps     => ['city'],
-            expected  => ['returned'],
+        {   test_name         => 'dig: a false last step is returned',
+            function          => \&dig,
+            start             => $order,
+            steps             => ['city'],
+            expected_returned => [0],
         },
-        {   test_name => q{dig_m: a start of '' returns nothing},
-            function  => \&dig_m,
-            start     => '',
-            steps     => ['city'],
-            expected  => ['returned'],
-        },
-        {   test_name => 'dig: no steps returns the start',
-            function  => \&dig,
-            start     => $order,
-            steps     => [],
-            expected  => [ returned => $order ],
-        },
-        {   test_name => 'dig_m: no steps and a false start returns nothing',
-            function  => \&dig_m,
-            start     => 0,
-            steps     => [],
-            expected  => ['returned'],
+        {   test_name         => 'dig_m: an undef last step is returned',
+            function          => \&dig_m,
+            start             => $order,
+            steps             => ['name'],
+            expected_returned => [undef],
         },
     );
 
-    plan tests => 1 + @cases;
+    plan tests => scalar @cases;
 
-    outcome_is(%$_) for @cases;
+    for my $case (@cases) {
+        my $test_name         = delete $case->{test_name};
+        my $function          = delete $case->{function};
+        my $start             = delete $case->{start};
+        my $steps             = delete $case->{steps};
+        my $expected_returned = delete $case->{expected_returned};
 
-    is( scalar dig( undef, 'city' ), undef, 'dig: an undef start returns undef in scalar context' );
+        if ( my @unrecognized_keys = sort keys %$case ) {
+            confess "Unrecognized keys: @unrecognized_keys";
+        }
+
+        my @returned = $function->( $start, @$steps );
+
+        is_deeply( \@returned, $expected_returned, $test_name );
+    }
 };
 
-subtest 'dig(..., false value part-way, ...)' => sub {
-    my $order = Local::Fixture::Record->new( customer => '', city => 0, name => undef );
+subtest 'dig(..., false value part-way, ...) throws' => sub {
+    my $order = Local::Fixture::Record->new( customer => '' );
 
     my @cases = (
-        {   test_name => q{dig: '' part-way throws, as the chain by hand would},
-            function  => \&dig,
-            start     => $order,
-            steps     => [qw(customer address)],
-            expected  => [ died => q{dig: step 2, 'address': Can't call method "address" without a package or object reference} ],
+        {   test_name          => q{dig: '' part-way, as the chain by hand would},
+            function           => \&dig,
+            start              => $order,
+            steps              => [qw(customer address)],
+            expected_exception => q{dig: step 2, 'address': Can't call method "address" without a package or object reference},
         },
-        {   test_name => q{dig_m: '' part-way throws, as the chain by hand would},
-            function  => \&dig_m,
-            start     => $order,
-            steps     => [qw(customer address)],
-            expected  =>
-                [ died => q{dig_m: step 2, 'address': Can't call method "address" without a package or object reference} ],
-        },
-        {   test_name => 'dig: undef part-way returns nothing',
-            function  => \&dig,
-            start     => $order,
-            steps     => [qw(name length)],
-            expected  => ['returned'],
-        },
-        {   test_name => 'dig: a false last step is returned',
-            function  => \&dig,
-            start     => $order,
-            steps     => ['city'],
-            expected  => [ returned => 0 ],
-        },
-        {   test_name => 'dig_m: an undef last step is returned',
-            function  => \&dig_m,
-            start     => $order,
-            steps     => ['name'],
-            expected  => [ returned => undef ],
+        {   test_name          => q{dig_m: '' part-way, as the chain by hand would},
+            function           => \&dig_m,
+            start              => $order,
+            steps              => [qw(customer address)],
+            expected_exception => q{dig_m: step 2, 'address': Can't call method "address" without a package or object reference},
         },
     );
 
-    plan tests => 1 + @cases;
+    plan tests => 2 * @cases;
 
-    outcome_is(%$_) for @cases;
+    for my $case (@cases) {
+        my $test_name          = delete $case->{test_name};
+        my $function           = delete $case->{function};
+        my $start              = delete $case->{start};
+        my $steps              = delete $case->{steps};
+        my $expected_exception = delete $case->{expected_exception};
 
-    # Perl's message for 0->method differs between versions
-    my $outcome = outcome_of( sub { dig( $order, qw(city address) ) } );
-    like(
-        $outcome->[1],
-        qr/\A dig: [ ] step [ ] 2, [ ] 'address': [ ] Can't [ ] /x,
-        'dig: 0 part-way throws, as the chain by hand would'
-    );
+        if ( my @unrecognized_keys = sort keys %$case ) {
+            confess "Unrecognized keys: @unrecognized_keys";
+        }
+
+        my $lived = eval {
+            $function->( $start, @$steps );
+            1;
+        };
+        my $error = $@;
+
+        ok( !$lived, "$test_name: dies" );
+
+        # croak reports the line that called the function, in this file; older Carp ends without a period
+        like(
+            $error,
+            qr/\A \Q$expected_exception\E [ ] at [ ] \Q${\__FILE__}\E [ ] line [ ] \d+ \.? \n \z/x,
+            "$test_name: says why"
+        );
+    }
+};
+
+subtest 'dig(..., 0 part-way, ...) throws' => sub {
+    plan tests => 2;
+
+    my $order = Local::Fixture::Record->new( city => 0 );
+
+    my $lived = eval {
+        dig( $order, qw(city address) );
+        1;
+    };
+    my $error = $@;
+
+    ok( !$lived, 'dig: 0 part-way dies, as the chain by hand would' );
+
+    # Perl's message for 0->method differs between versions, so only its start is checked
+    like( $error, qr/\A dig: [ ] step [ ] 2, [ ] 'address': [ ] Can't [ ] /x, 'dig: 0 part-way says which step' );
 };
 
 subtest 'dig(...) in each context' => sub {
-    plan tests => 10;
+    plan tests => 11;
 
     my $order
         = Local::Fixture::Record->new( tags => [qw(new paid)], customer => Local::Fixture::Record->new( city => 'Oakland' ) );
@@ -167,6 +262,9 @@ subtest 'dig(...) in each context' => sub {
 
     my $nothing = dig( {}, qw(customer city) );
     is( $nothing, undef, 'dig: a stop gives undef in scalar context' );
+
+    my $nothing_from_undef = dig( undef, 'city' );
+    is( $nothing_from_undef, undef, 'dig: an undef start gives undef in scalar context' );
 
     for my $function_name (qw(dig dig_m)) {
         my $function = $function_name eq 'dig' ? \&dig : \&dig_m;
@@ -191,13 +289,10 @@ subtest 'dig(...) when a step throws' => sub {
 
     my $order = Local::Fixture::Record->new;
 
-    is_deeply(
-        outcome_of( sub { dig( $order, 'fail_with_string' ) } ),
-        [ died => "failed in a method\n" ],
-        q{dig: a method's string exception is rethrown untouched},
-    );
+    my $string_error = eval { dig( $order, 'fail_with_string' ); 1 } ? 'lived' : $@;
+    is( $string_error, "failed in a method\n", q{dig: a method's string exception is rethrown untouched} );
 
-    my $exception = outcome_of( sub { dig_m( $order, 'fail_with_object' ) } )->[1];
+    my $exception = eval { dig_m( $order, 'fail_with_object' ); 1 } ? 'lived' : $@;
     isa_ok( $exception, 'Local::Fixture::Record', q{dig_m: a method's exception object} );
     is( $exception->name, 'an exception object', 'dig_m: the exception object is rethrown untouched' );
 

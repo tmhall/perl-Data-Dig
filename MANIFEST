@@ -14,6 +14,5 @@ t/lib/Local/Fixture/BlessedArray.pm
 t/lib/Local/Fixture/DiggableRecord.pm
 t/lib/Local/Fixture/OverloadsArrayDeref.pm
 t/lib/Local/Fixture/Record.pm
-t/lib/Local/Test.pm
 xt/changes.t
 xt/self-audit.t
