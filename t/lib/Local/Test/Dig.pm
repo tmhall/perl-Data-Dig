@@ -11,6 +11,8 @@ BEGIN {
     our @EXPORT_OK = qw(
         dig_is
         dig_dies
+        dig_m_is
+        dig_m_dies
         dig_generic_is
     );
 }
@@ -20,7 +22,7 @@ use Carp qw(confess);
 use Test::Builder;
 use Test::More ();
 
-use Data::Dig qw(dig);
+use Data::Dig qw(dig dig_m);
 
 # dig returns expected_returned
 sub dig_is {    ## no critic (RequireArgUnpacking) goto passes @_ on
@@ -42,7 +44,30 @@ sub dig_dies {    ## no critic (RequireArgUnpacking) goto passes @_ on
     goto &dig_generic_is;
 }
 
-my %FUNCTION_NAMED = ( dig => \&dig );
+# dig_m returns expected_returned
+sub dig_m_is {    ## no critic (RequireArgUnpacking) goto passes @_ on
+    unshift @_, (    #
+        function_name => 'dig_m',
+        _expects      => 'expected_returned',
+    );
+
+    goto &dig_generic_is;
+}
+
+# dig_m dies with expected_exception
+sub dig_m_dies {    ## no critic (RequireArgUnpacking) goto passes @_ on
+    unshift @_, (    #
+        function_name => 'dig_m',
+        _expects      => 'expected_exception',
+    );
+
+    goto &dig_generic_is;
+}
+
+my %FUNCTION_NAMED = (    #
+    dig   => \&dig,
+    dig_m => \&dig_m,
+);
 
 # The function named function_name returns expected_returned in list
 # context, or dies with expected_exception
