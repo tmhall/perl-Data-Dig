@@ -14,6 +14,7 @@ BEGIN {
         dig_m_is
         dig_m_dies
         dig_generic_is
+        dig_generic_dies
     );
 }
 
@@ -26,42 +27,30 @@ use Data::Dig qw(dig dig_m);
 
 # dig returns expected_returned
 sub dig_is {    ## no critic (RequireArgUnpacking) goto passes @_ on
-    unshift @_, (    #
-        function_name => 'dig',
-        _expects      => 'expected_returned',
-    );
+    unshift @_, function_name => 'dig';
 
     goto &dig_generic_is;
 }
 
 # dig dies with expected_exception
 sub dig_dies {    ## no critic (RequireArgUnpacking) goto passes @_ on
-    unshift @_, (    #
-        function_name => 'dig',
-        _expects      => 'expected_exception',
-    );
+    unshift @_, function_name => 'dig';
 
-    goto &dig_generic_is;
+    goto &dig_generic_dies;
 }
 
 # dig_m returns expected_returned
 sub dig_m_is {    ## no critic (RequireArgUnpacking) goto passes @_ on
-    unshift @_, (    #
-        function_name => 'dig_m',
-        _expects      => 'expected_returned',
-    );
+    unshift @_, function_name => 'dig_m';
 
     goto &dig_generic_is;
 }
 
 # dig_m dies with expected_exception
 sub dig_m_dies {    ## no critic (RequireArgUnpacking) goto passes @_ on
-    unshift @_, (    #
-        function_name => 'dig_m',
-        _expects      => 'expected_exception',
-    );
+    unshift @_, function_name => 'dig_m';
 
-    goto &dig_generic_is;
+    goto &dig_generic_dies;
 }
 
 my %FUNCTION_NAMED = (    #
@@ -69,9 +58,23 @@ my %FUNCTION_NAMED = (    #
     dig_m => \&dig_m,
 );
 
-# The function named function_name returns expected_returned in list
-# context, or dies with expected_exception
-sub dig_generic_is {
+# The function named function_name returns expected_returned
+sub dig_generic_is {    ## no critic (RequireArgUnpacking) goto passes @_ on
+    unshift @_, _expects => 'expected_returned';
+
+    goto &_dig_generic_assertion;
+}
+
+# The function named function_name dies with expected_exception
+sub dig_generic_dies {    ## no critic (RequireArgUnpacking) goto passes @_ on
+    unshift @_, _expects => 'expected_exception';
+
+    goto &_dig_generic_assertion;
+}
+
+# dig_generic_is or dig_generic_dies, by _expects, the expected_ parameter
+# it takes
+sub _dig_generic_assertion {
     my %args    = @_;
     my %has_arg = map { $_ => 1 } keys %args;
 
@@ -99,7 +102,7 @@ sub dig_generic_is {
 
     my $expected_arg_name = $expected_arg_names[0];
 
-    if ( defined $expects && $expects ne $expected_arg_name ) {
+    if ( $expects ne $expected_arg_name ) {
         confess "$expects is required, not $expected_arg_name";
     }
 
@@ -115,11 +118,13 @@ sub dig_generic_is {
         my $formatted_expected_returned = $test_data->format_list(@$expected_returned);
         my $test_name                   = "$formatted_call returns $formatted_expected_returned: $why";
 
+        my $built_expected_returned = $test_data->build($expected_returned);
+
         my @returned = $function->( $start, @$steps );
 
         $passed = do {
             local $Test::Builder::Level = $Test::Builder::Level + 1;
-            Test::More::is_deeply( \@returned, $expected_returned, $test_name );
+            Test::More::is_deeply( \@returned, $built_expected_returned, $test_name );
         };
 
     } else {
