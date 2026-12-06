@@ -1,5 +1,10 @@
 Revision history for Data-Dig
 
+0.004  Not Released
+    [Internal]
+    - Name each test for the call, its input, the expected result and why,
+      with assertions that build the call from shared test data (#11)
+
 0.003  Not Released
     [Added]
     - dig and dig_m walk a chain of methods, hash keys and array indexes,
