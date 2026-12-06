@@ -190,23 +190,29 @@ subtest "$function_name(..., false value part-way, ...) throws" => sub {
 };
 
 subtest "$function_name(..., 0 part-way, ...) throws" => sub {
-    plan tests => 2;
+    plan tests => 1;
 
-    my $order = Local::Fixture::Record->new( city => 0 );
+    my $test_data = Local::TestData->new;
 
-    my $lived = eval {
-        $function->( $order, qw(city address) );
-        1;
-    };
-    my $error = $@;
+    my $order_def = $test_data->define_object(
+        name  => 'order',
+        class => 'Local::Fixture::Record',
+        new   => { city => 0 },
+    );
 
-    ok( !$lived, '0 part-way is not a stop, and the next step is taken: dies' );
+    # Perl's own message for 0->method changed in 5.18
+    my $expected_perl_error
+        = $] < 5.018
+        ? q{Can't call method "address" without a package or object reference}
+        : q{Can't locate object method "address" via package "0" (perhaps you forgot to load "0"?)};
 
-    # Perl's message for 0->method differs between versions, so only its start is checked
-    like(
-        $error,
-        qr/\A \Q$function_name\E: [ ] step [ ] 2, [ ] 'address': [ ] Can't [ ] /x,
-        '0 part-way is not a stop, and the next step is taken: says which step'
+    dig_generic_dies(
+        test_data          => $test_data,
+        function_name      => $function_name,
+        why                => '0 part-way is not a stop, and the next step is taken',
+        start_def          => $order_def,
+        steps              => [qw(city address)],
+        expected_exception => "$function_name: step 2, 'address': $expected_perl_error",
     );
 };
 
