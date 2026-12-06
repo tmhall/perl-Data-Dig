@@ -49,10 +49,10 @@ sub define_object {
     }
 
     my $definition = $self->_define(
-        name      => $name,
-        class     => $class,
-        new_args  => $new_args,
-        is_shared => $is_shared,
+        name       => $name,
+        class_name => $class,
+        new_args   => $new_args,
+        is_shared  => $is_shared,
     );
 
     return $definition;
@@ -90,8 +90,8 @@ sub _define {
     push @{ $self->{definitions} }, $definition;
 
     my $built_by
-        = defined $definition->class
-        ? $definition->class . '->new' . $self->_format_new_args( $definition->new_args )
+        = defined $definition->class_name
+        ? $definition->class_name . '->new' . $self->_format_new_args( $definition->new_args )
         : $self->format_value( $definition->value );
     my $shared_note = $definition->is_shared ? ', one instance shared by every case' : '';
 
@@ -141,7 +141,7 @@ sub _build_definitions_in {
             $definition_at{$index} = $searched;
 
             if ( !$self->{shared_instances}{$index} ) {
-                push @to_search, defined $searched->class ? $searched->new_args : $searched->value;
+                push @to_search, defined $searched->class_name ? $searched->new_args : $searched->value;
             }
 
         } elsif ( ref $searched eq 'ARRAY' ) {
@@ -164,9 +164,9 @@ sub _build_definitions_in {
 
         my $instance;
 
-        if ( defined $definition->class ) {
+        if ( defined $definition->class_name ) {
             my $new_args = _copy_with_instances( $definition->new_args, \%instance_of );
-            $instance = $definition->class->new( ref $new_args eq 'HASH' ? %$new_args : @$new_args );
+            $instance = $definition->class_name->new( ref $new_args eq 'HASH' ? %$new_args : @$new_args );
 
         } else {
             $instance = _copy_with_instances( $definition->value, \%instance_of );

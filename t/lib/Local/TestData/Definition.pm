@@ -28,11 +28,11 @@ sub name {
     return $self->{name};
 }
 
-# The class of a defined object; undef for defined plain data
-sub class {
+# The class name of a defined object; undef for defined plain data
+sub class_name {
     my ($self) = @_;
 
-    return $self->{class};
+    return $self->{class_name};
 }
 
 # An object's arguments for new: a hash reference of named arguments, or an
