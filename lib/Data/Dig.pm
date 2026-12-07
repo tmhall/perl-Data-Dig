@@ -3,7 +3,7 @@ package Data::Dig;
 use strict;
 use warnings;
 
-our $VERSION = '0.006';
+our $VERSION = '0.007';
 
 BEGIN {
     our @EXPORT_OK = qw(dig dig_m);
@@ -46,33 +46,33 @@ sub _walk {
 
     confess "Unrecognized parameters: @{[ keys %args ]}" if keys %args;
 
-    for my $i ( 0 .. $#$steps ) {
-        my $step_number = $i + 1;
+    my $last_step_number = @$steps;
 
-        if ( !defined $steps->[$i] ) {
+    for my $step_number ( 1 .. $last_step_number ) {
+        my $step = $steps->[ $step_number - 1 ];
+
+        if ( !defined $step ) {
             croak "$function: step $step_number is undef";
         }
 
-        if ( ref $steps->[$i] ) {
+        if ( ref $step ) {
             croak "$function: step $step_number is a reference, not a method name, hash key or array index";
         }
     }
 
     return        if !defined $start;
-    return $start if !@$steps;
-
-    my @steps_before_last = @$steps;
-    my $last_step         = pop @steps_before_last;
+    return $start if !$last_step_number;
 
     my $value = $start;
 
-    for my $i ( 0 .. $#steps_before_last ) {
+    # Steps before the last, in scalar context by assignment
+    for my $step_number ( 1 .. $last_step_number - 1 ) {
         $value = _take_step_in_context(
             function    => $function,
             take_step   => $take_step,
             value       => $value,
-            step        => $steps_before_last[$i],
-            step_number => $i + 1,
+            step        => $steps->[ $step_number - 1 ],
+            step_number => $step_number,
         );
 
         return if !defined $value;
@@ -82,8 +82,8 @@ sub _walk {
         function    => $function,
         take_step   => $take_step,
         value       => $value,
-        step        => $last_step,
-        step_number => scalar @$steps,
+        step        => $steps->[-1],
+        step_number => $last_step_number,
     );
 }
 
