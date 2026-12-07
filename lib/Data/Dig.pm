@@ -123,16 +123,16 @@ sub _take_step_in_context {
 # Dies without a newline, like Perl's own errors, so _take_step_in_context
 # croaks the message from the caller's line, after the function name and step
 sub _dig_step {
-    my ( $value, $step_value ) = @_;
+    my ( $start, $step_value ) = @_;
 
-    my $ref = ref $value;
+    my $ref = ref $start;
 
-    if ( !$ref || blessed $value ) {
-        return $value->$step_value;
+    if ( !$ref || blessed $start ) {
+        return $start->$step_value;
     }
 
     if ( $ref eq 'HASH' ) {
-        return $value->{$step_value};
+        return $start->{$step_value};
     }
 
     if ( $ref eq 'ARRAY' ) {
@@ -140,20 +140,20 @@ sub _dig_step {
             die 'not an array index, and the value is an unblessed ARRAY reference';
         }
 
-        return $value->[$step_value];
+        return $start->[$step_value];
     }
 
     die "can't dig into an unblessed $ref reference";
 }
 
 sub _dig_m_step {
-    my ( $value, $step_value ) = @_;
+    my ( $start, $step_value ) = @_;
 
     if ( _is_array_index($step_value) ) {
-        return $value->[$step_value];
+        return $start->[$step_value];
     }
 
-    return $value->$step_value;
+    return $start->$step_value;
 }
 
 sub _is_array_index {
