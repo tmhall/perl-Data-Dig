@@ -1,5 +1,9 @@
 Revision history for Data-Dig
 
+0.010  Not Released
+    [Internal]
+    - Comment why _dig_step's messages end without a newline (#12)
+
 0.009  Not Released
     [Internal]
     - Name _is_array_index's result before returning it (#12)

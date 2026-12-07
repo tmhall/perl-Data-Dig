@@ -3,7 +3,7 @@ package Data::Dig;
 use strict;
 use warnings;
 
-our $VERSION = '0.009';
+our $VERSION = '0.010';
 
 BEGIN {
     our @EXPORT_OK = qw(dig dig_m);
@@ -136,6 +136,8 @@ sub _take_step_in_context {
     return $wantarray ? @result : $result[0];
 }
 
+# Dies without a newline, like Perl's own errors, so _take_step_in_context
+# croaks the message from the caller's line, after the function and step
 sub _dig_step {
     my ( $value, $step ) = @_;
 
