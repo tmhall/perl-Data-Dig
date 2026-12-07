@@ -13,43 +13,28 @@ use Exporter 5.57 qw(import);    # first, so a module loaded below can import fr
 use Carp qw(confess croak);
 use Scalar::Util qw(blessed);
 
-sub dig {
-    my ( $start, @steps ) = @_;
-
-    return _dig_generic(
-        function_name => 'dig',
-        step_sub      => \&_dig_step,
-        start         => $start,
-        steps         => \@steps,
-    );
+sub dig {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_generic
+    unshift @_, 'dig', \&_dig_step;
+    goto &_dig_generic;
 }
 
-sub dig_m {
-    my ( $start, @steps ) = @_;
-
-    return _dig_generic(
-        function_name => 'dig_m',
-        step_sub      => \&_dig_m_step,
-        start         => $start,
-        steps         => \@steps,
-    );
+sub dig_m {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_generic
+    unshift @_, 'dig_m', \&_dig_m_step;
+    goto &_dig_generic;
 }
 
-# Called in the caller's context, which the last step inherits
-sub _dig_generic {
-    my %args = @_;
+# Entered by goto from dig and dig_m, in the caller's context, which the last
+# step inherits
+sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or dig_m added
+    my $function_name = shift;
+    my $step_sub      = shift;
 
-    my $function_name = delete $args{function_name};
-    my $step_sub      = delete $args{step_sub};
-    my $start         = delete $args{start};
-    my $steps         = delete $args{steps};
+    my ( $start, @steps ) = @_;
 
-    confess "Unrecognized parameters: @{[ keys %args ]}" if keys %args;
-
-    my $last_step_number = @$steps;
+    my $last_step_number = @steps;
 
     for my $step_number ( 1 .. $last_step_number ) {
-        my $step = $steps->[ $step_number - 1 ];
+        my $step = $steps[ $step_number - 1 ];
 
         if ( !defined $step ) {
             croak "$function_name: step $step_number is undef";
@@ -71,7 +56,7 @@ sub _dig_generic {
             function_name => $function_name,
             step_sub      => $step_sub,
             value         => $value,
-            step          => $steps->[ $step_number - 1 ],
+            step          => $steps[ $step_number - 1 ],
             step_number   => $step_number,
         );
 
@@ -82,7 +67,7 @@ sub _dig_generic {
         function_name => $function_name,
         step_sub      => $step_sub,
         value         => $value,
-        step          => $steps->[-1],
+        step          => $steps[-1],
         step_number   => $last_step_number,
     );
 }
