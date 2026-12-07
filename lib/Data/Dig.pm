@@ -3,7 +3,7 @@ package Data::Dig;
 use strict;
 use warnings;
 
-our $VERSION = '0.010';
+our $VERSION = '0.011';
 
 BEGIN {
     our @EXPORT_OK = qw(dig dig_m);
@@ -13,77 +13,61 @@ use Exporter 5.57 qw(import);    # first, so a module loaded below can import fr
 use Carp qw(confess croak);
 use Scalar::Util qw(blessed);
 
-sub dig {
-    my ( $start, @steps ) = @_;
-
-    return _walk(
-        function  => 'dig',
-        take_step => \&_dig_step,
-        start     => $start,
-        steps     => \@steps,
-    );
+sub dig {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_generic
+    unshift @_, 'dig', \&_step_all_types;
+    goto &_dig_generic;
 }
 
-sub dig_m {
-    my ( $start, @steps ) = @_;
-
-    return _walk(
-        function  => 'dig_m',
-        take_step => \&_dig_m_step,
-        start     => $start,
-        steps     => \@steps,
-    );
+sub dig_m {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_generic
+    unshift @_, 'dig_m', \&_step_methods_and_arrays_only;
+    goto &_dig_generic;
 }
 
-# Called in the caller's context, which the last step inherits
-sub _walk {
-    my %args = @_;
+# Entered by goto from dig and dig_m, in the caller's context, which the last
+# step inherits
+sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or dig_m added
+    my $function_name = shift;
+    my $step_sub      = shift;
 
-    my $function  = delete $args{function};
-    my $take_step = delete $args{take_step};
-    my $start     = delete $args{start};
-    my $steps     = delete $args{steps};
+    my ( $start, @steps ) = @_;
 
-    confess "Unrecognized parameters: @{[ keys %args ]}" if keys %args;
-
-    my $last_step_number = @$steps;
+    my $last_step_number = @steps;
 
     for my $step_number ( 1 .. $last_step_number ) {
-        my $step = $steps->[ $step_number - 1 ];
+        my $step_value = $steps[ $step_number - 1 ];
 
-        if ( !defined $step ) {
-            croak "$function: step $step_number is undef";
+        if ( !defined $step_value ) {
+            croak "$function_name: step $step_number is undef";
         }
 
-        if ( ref $step ) {
-            croak "$function: step $step_number is a reference, not a method name, hash key or array index";
+        if ( ref $step_value ) {
+            croak "$function_name: step $step_number is a reference, not a method name, hash key or array index";
         }
     }
 
     return        if !defined $start;
     return $start if !$last_step_number;
 
-    my $value = $start;
-
-    # Steps before the last, in scalar context by assignment
+    # Steps before the last, in scalar context by assignment; each result is
+    # the next step's start
     for my $step_number ( 1 .. $last_step_number - 1 ) {
-        $value = _take_step_in_context(
-            function    => $function,
-            take_step   => $take_step,
-            value       => $value,
-            step        => $steps->[ $step_number - 1 ],
-            step_number => $step_number,
+        $start = _take_step_in_context(
+            function_name => $function_name,
+            start         => $start,
+            step_sub      => $step_sub,
+            step_value    => $steps[ $step_number - 1 ],
+            step_number   => $step_number,
         );
 
-        return if !defined $value;
+        return if !defined $start;
     }
 
     return _take_step_in_context(
-        function    => $function,
-        take_step   => $take_step,
-        value       => $value,
-        step        => $steps->[-1],
-        step_number => $last_step_number,
+        function_name => $function_name,
+        start         => $start,
+        step_sub      => $step_sub,
+        step_value    => $steps[-1],
+        step_number   => $last_step_number,
     );
 }
 
@@ -92,11 +76,11 @@ sub _walk {
 sub _take_step_in_context {
     my %args = @_;
 
-    my $function    = delete $args{function};
-    my $take_step   = delete $args{take_step};
-    my $value       = delete $args{value};
-    my $step        = delete $args{step};
-    my $step_number = delete $args{step_number};
+    my $function_name = delete $args{function_name};
+    my $start         = delete $args{start};
+    my $step_sub      = delete $args{step_sub};
+    my $step_value    = delete $args{step_value};
+    my $step_number   = delete $args{step_number};
 
     confess "Unrecognized parameters: @{[ keys %args ]}" if keys %args;
 
@@ -105,13 +89,13 @@ sub _take_step_in_context {
 
     my $lived = eval {
         if ($wantarray) {
-            @result = $take_step->( $value, $step );
+            @result = $step_sub->( $start, $step_value );
 
         } elsif ( defined $wantarray ) {
-            $result[0] = $take_step->( $value, $step );
+            $result[0] = $step_sub->( $start, $step_value );
 
         } else {
-            $take_step->( $value, $step );
+            $step_sub->( $start, $step_value );
         }
 
         1;
@@ -127,7 +111,7 @@ sub _take_step_in_context {
         /x;
 
         if ( !ref $error && $error =~ s/$at_this_file// ) {
-            croak "$function: step $step_number, '$step': $error";
+            croak "$function_name: step $step_number, '$step_value': $error";
         }
 
         die $error;
@@ -137,45 +121,46 @@ sub _take_step_in_context {
 }
 
 # Dies without a newline, like Perl's own errors, so _take_step_in_context
-# croaks the message from the caller's line, after the function and step
-sub _dig_step {
-    my ( $value, $step ) = @_;
+# croaks the message from the caller's line, after the function name and step
+sub _step_all_types {
+    my ( $start, $step_value ) = @_;
 
-    my $ref = ref $value;
+    my $ref = ref $start;
 
-    if ( !$ref || blessed $value ) {
-        return $value->$step;
+    # Non-reference is a class name to Perl, so can call methods too
+    if ( !$ref || blessed $start ) {
+        return $start->$step_value;
     }
 
     if ( $ref eq 'HASH' ) {
-        return $value->{$step};
+        return $start->{$step_value};
     }
 
     if ( $ref eq 'ARRAY' ) {
-        if ( !_is_array_index($step) ) {
+        if ( !_is_array_index($step_value) ) {
             die 'not an array index, and the value is an unblessed ARRAY reference';
         }
 
-        return $value->[$step];
+        return $start->[$step_value];
     }
 
     die "can't dig into an unblessed $ref reference";
 }
 
-sub _dig_m_step {
-    my ( $value, $step ) = @_;
+sub _step_methods_and_arrays_only {
+    my ( $start, $step_value ) = @_;
 
-    if ( _is_array_index($step) ) {
-        return $value->[$step];
+    if ( _is_array_index($step_value) ) {
+        return $start->[$step_value];
     }
 
-    return $value->$step;
+    return $start->$step_value;
 }
 
 sub _is_array_index {
-    my ($step) = @_;
+    my ($step_value) = @_;
 
-    my $is_array_index = $step =~ /\A-?[0-9]+\z/;
+    my $is_array_index = $step_value =~ /\A-?[0-9]+\z/;
 
     return $is_array_index;
 }
