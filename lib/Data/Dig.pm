@@ -53,8 +53,8 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
     for my $step_number ( 1 .. $last_step_number - 1 ) {
         $start = _take_step_in_context(
             function_name => $function_name,
-            step_sub      => $step_sub,
             start         => $start,
+            step_sub      => $step_sub,
             step_value    => $steps[ $step_number - 1 ],
             step_number   => $step_number,
         );
@@ -64,8 +64,8 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
 
     return _take_step_in_context(
         function_name => $function_name,
-        step_sub      => $step_sub,
         start         => $start,
+        step_sub      => $step_sub,
         step_value    => $steps[-1],
         step_number   => $last_step_number,
     );
@@ -77,8 +77,8 @@ sub _take_step_in_context {
     my %args = @_;
 
     my $function_name = delete $args{function_name};
-    my $step_sub      = delete $args{step_sub};
     my $start         = delete $args{start};
+    my $step_sub      = delete $args{step_sub};
     my $step_value    = delete $args{step_value};
     my $step_number   = delete $args{step_number};
 
