@@ -3,7 +3,7 @@ package Data::Dig;
 use strict;
 use warnings;
 
-our $VERSION = '0.007';
+our $VERSION = '0.008';
 
 BEGIN {
     our @EXPORT_OK = qw(dig dig_m);
@@ -150,7 +150,9 @@ sub _dig_step {
     }
 
     if ( $ref eq 'ARRAY' ) {
-        die 'not an array index, and the value is an unblessed ARRAY reference' if !_is_array_index($step);
+        if ( !_is_array_index($step) ) {
+            die 'not an array index, and the value is an unblessed ARRAY reference';
+        }
 
         return $value->[$step];
     }
