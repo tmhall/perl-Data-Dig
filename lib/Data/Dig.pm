@@ -55,7 +55,7 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
             function_name => $function_name,
             step_sub      => $step_sub,
             start         => $start,
-            step          => $steps[ $step_number - 1 ],
+            step_value    => $steps[ $step_number - 1 ],
             step_number   => $step_number,
         );
 
@@ -66,7 +66,7 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
         function_name => $function_name,
         step_sub      => $step_sub,
         start         => $start,
-        step          => $steps[-1],
+        step_value    => $steps[-1],
         step_number   => $last_step_number,
     );
 }
@@ -79,7 +79,7 @@ sub _take_step_in_context {
     my $function_name = delete $args{function_name};
     my $step_sub      = delete $args{step_sub};
     my $start         = delete $args{start};
-    my $step          = delete $args{step};
+    my $step_value    = delete $args{step_value};
     my $step_number   = delete $args{step_number};
 
     confess "Unrecognized parameters: @{[ keys %args ]}" if keys %args;
@@ -89,13 +89,13 @@ sub _take_step_in_context {
 
     my $lived = eval {
         if ($wantarray) {
-            @result = $step_sub->( $start, $step );
+            @result = $step_sub->( $start, $step_value );
 
         } elsif ( defined $wantarray ) {
-            $result[0] = $step_sub->( $start, $step );
+            $result[0] = $step_sub->( $start, $step_value );
 
         } else {
-            $step_sub->( $start, $step );
+            $step_sub->( $start, $step_value );
         }
 
         1;
@@ -111,7 +111,7 @@ sub _take_step_in_context {
         /x;
 
         if ( !ref $error && $error =~ s/$at_this_file// ) {
-            croak "$function_name: step $step_number, '$step': $error";
+            croak "$function_name: step $step_number, '$step_value': $error";
         }
 
         die $error;
