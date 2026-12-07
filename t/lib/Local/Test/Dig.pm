@@ -2,7 +2,9 @@ package Local::Test::Dig;
 
 # Assertions for dig: each builds a call from Local::TestData definitions,
 # makes it, and records one result in the caller's test, named for the
-# call, what it expects and why
+# call, what it expects and why. The call is made in list context, or in
+# scalar context with return_context => 'scalar', when expected_returned is
+# the one value returned rather than a list
 
 use strict;
 use warnings;
@@ -20,6 +22,7 @@ BEGIN {
 
 use Exporter 5.57 qw(import);    # first, so a module loaded below can import from this one
 use Carp qw(confess);
+use List::Util qw(first);
 use Test::Builder;
 use Test::More ();
 
@@ -74,7 +77,7 @@ sub dig_generic_dies {    ## no critic (RequireArgUnpacking) goto passes @_ on
 
 # dig_generic_is or dig_generic_dies, by _expects, the expected_ parameter
 # it takes
-sub _dig_generic_assertion {
+sub _dig_generic_assertion {    ## no critic (ProhibitExcessComplexity) for now, until return_context is reviewed
     my %args    = @_;
     my %has_arg = map { $_ => 1 } keys %args;
 
@@ -83,6 +86,7 @@ sub _dig_generic_assertion {
     my $why                = delete $args{why};
     my $start_def          = delete $args{start_def};
     my $steps              = delete $args{steps};
+    my $return_context     = delete $args{return_context};
     my $expected_returned  = delete $args{expected_returned};
     my $expected_exception = delete $args{expected_exception};
     my $expects            = delete $args{_expects};
@@ -93,6 +97,12 @@ sub _dig_generic_assertion {
     confess 'why is required'                                 if !defined $why;
     confess 'start_def is required'                           if !$has_arg{start_def};
     confess 'steps is required'                               if !defined $steps;
+
+    if ( !defined $return_context ) {
+        $return_context = 'list';
+    } elsif ( !first { $return_context eq $_ } qw(list scalar) ) {
+        confess "return_context is 'list' or 'scalar', not '$return_context'";
+    }
 
     my @expected_arg_names = grep {/\Aexpected_/} sort keys %has_arg;
 
@@ -109,30 +119,43 @@ sub _dig_generic_assertion {
     my $function = $FUNCTION_NAMED{$function_name}
         or confess "Unknown function_name: $function_name";
 
-    my $formatted_call = $test_data->format_call( $function_name, $start_def, @$steps );
-    my $start          = $test_data->build($start_def);
+    my $formatted_call
+        = ( $return_context eq 'scalar' ? 'scalar ' : '' ) . $test_data->format_call( $function_name, $start_def, @$steps );
+    my $start = $test_data->build($start_def);
+
+    # Made in its caller's context; croak reports this line
+    my $call_line = __LINE__ + 1;
+    my $call      = sub { return $function->( $start, @$steps ) };
 
     my $passed;
 
     if ( $expected_arg_name eq 'expected_returned' ) {
-        my $formatted_expected_returned = $test_data->format_list(@$expected_returned);
-        my $test_name                   = "$formatted_call returns $formatted_expected_returned: $why";
+        my $formatted_expected_returned
+            = $return_context eq 'scalar'
+            ? $test_data->format_value($expected_returned)
+            : $test_data->format_list(@$expected_returned);
+        my $test_name = "$formatted_call returns $formatted_expected_returned: $why";
 
         my $built_expected_returned = $test_data->build($expected_returned);
 
-        my @returned = $function->( $start, @$steps );
+        my $returned
+            = $return_context eq 'scalar'
+            ? scalar $call->()
+            : [ $call->() ];
 
         $passed = do {
             local $Test::Builder::Level = $Test::Builder::Level + 1;
-            Test::More::is_deeply( \@returned, $built_expected_returned, $test_name );
+            Test::More::is_deeply( $returned, $built_expected_returned, $test_name );
         };
 
     } else {
         my $test_name = qq{$formatted_call dies with "$expected_exception": $why};
 
-        my $call_line = __LINE__ + 2;
-        my $lived     = eval {
-            $function->( $start, @$steps );
+        my $lived = eval {
+            my $returned
+                = $return_context eq 'scalar'
+                ? scalar $call->()
+                : [ $call->() ];
             1;
         };
         my $error = $@;
