@@ -1,5 +1,9 @@
 Revision history for Data-Dig
 
+0.007  Not Released
+    [Internal]
+    - Count _walk's loops in step numbers, without copying the steps (#12)
+
 0.006  Not Released
     [Changed]
     - Stop only at an undef start: a start of 0 or '' is walked, and
