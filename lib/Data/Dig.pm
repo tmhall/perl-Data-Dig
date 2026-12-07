@@ -18,7 +18,7 @@ sub dig {
 
     return _walk(
         function_name => 'dig',
-        take_step     => \&_dig_step,
+        step_sub      => \&_dig_step,
         start         => $start,
         steps         => \@steps,
     );
@@ -29,7 +29,7 @@ sub dig_m {
 
     return _walk(
         function_name => 'dig_m',
-        take_step     => \&_dig_m_step,
+        step_sub      => \&_dig_m_step,
         start         => $start,
         steps         => \@steps,
     );
@@ -40,7 +40,7 @@ sub _walk {
     my %args = @_;
 
     my $function_name = delete $args{function_name};
-    my $take_step     = delete $args{take_step};
+    my $step_sub      = delete $args{step_sub};
     my $start         = delete $args{start};
     my $steps         = delete $args{steps};
 
@@ -69,7 +69,7 @@ sub _walk {
     for my $step_number ( 1 .. $last_step_number - 1 ) {
         $value = _take_step_in_context(
             function_name => $function_name,
-            take_step     => $take_step,
+            step_sub      => $step_sub,
             value         => $value,
             step          => $steps->[ $step_number - 1 ],
             step_number   => $step_number,
@@ -80,7 +80,7 @@ sub _walk {
 
     return _take_step_in_context(
         function_name => $function_name,
-        take_step     => $take_step,
+        step_sub      => $step_sub,
         value         => $value,
         step          => $steps->[-1],
         step_number   => $last_step_number,
@@ -93,7 +93,7 @@ sub _take_step_in_context {
     my %args = @_;
 
     my $function_name = delete $args{function_name};
-    my $take_step     = delete $args{take_step};
+    my $step_sub      = delete $args{step_sub};
     my $value         = delete $args{value};
     my $step          = delete $args{step};
     my $step_number   = delete $args{step_number};
@@ -105,13 +105,13 @@ sub _take_step_in_context {
 
     my $lived = eval {
         if ($wantarray) {
-            @result = $take_step->( $value, $step );
+            @result = $step_sub->( $value, $step );
 
         } elsif ( defined $wantarray ) {
-            $result[0] = $take_step->( $value, $step );
+            $result[0] = $step_sub->( $value, $step );
 
         } else {
-            $take_step->( $value, $step );
+            $step_sub->( $value, $step );
         }
 
         1;
