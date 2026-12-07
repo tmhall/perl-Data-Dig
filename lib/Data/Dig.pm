@@ -127,6 +127,7 @@ sub _step_all_types {
 
     my $ref = ref $start;
 
+    # Non-reference is a class name to Perl, so can call methods too
     if ( !$ref || blessed $start ) {
         return $start->$step_value;
     }
