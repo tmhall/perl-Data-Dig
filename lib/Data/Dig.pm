@@ -3,7 +3,7 @@ package Data::Dig;
 use strict;
 use warnings;
 
-our $VERSION = '0.008';
+our $VERSION = '0.009';
 
 BEGIN {
     our @EXPORT_OK = qw(dig dig_m);
@@ -173,7 +173,9 @@ sub _dig_m_step {
 sub _is_array_index {
     my ($step) = @_;
 
-    return $step =~ /\A-?[0-9]+\z/;
+    my $is_array_index = $step =~ /\A-?[0-9]+\z/;
+
+    return $is_array_index;
 }
 
 1;
