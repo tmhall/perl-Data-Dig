@@ -1,5 +1,10 @@
 Revision history for Data-Dig
 
+0.005  Not Released
+    [Internal]
+    - Check return context in the shared dig and dig_m tests with the
+      assertions, which take a return_context (#15)
+
 0.004  Not Released
     [Internal]
     - Name each test for the call, its input, the expected result and why,

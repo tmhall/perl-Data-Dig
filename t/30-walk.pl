@@ -219,30 +219,82 @@ subtest "$function_name(..., 0 part-way, ...) throws" => sub {
 subtest "$function_name(...) in each context" => sub {
     plan tests => 8;
 
-    my $order = Local::Fixture::Record->new( tags => [qw(new paid)] );
+    my $test_data = Local::TestData->new;
 
-    my @tags = $function->( $order, 'tags' );
-    is_deeply( \@tags, [qw(new paid)], 'a last step that returns a list, in list context' );
+    my $tagged_order_def = $test_data->define_object(
+        name  => 'tagged_order',
+        class => 'Local::Fixture::Record',
+        new   => { tags => [qw(new paid)] },
+    );
 
-    my $tag_count = $function->( $order, 'tags' );
-    is( $tag_count, 2, 'a last step that returns a list, in scalar context' );
+    my $empty_order_def = $test_data->define_object(
+        name  => 'empty_order',
+        class => 'Local::Fixture::Record',
+    );
 
-    my @nothing = $function->( Local::Fixture::Record->new, qw(customer city) );
-    is_deeply( \@nothing, [], 'a stop gives an empty list in list context' );
+    dig_generic_is(
+        test_data         => $test_data,
+        function_name     => $function_name,
+        why               => 'a last step that returns a list, in list context',
+        start_def         => $tagged_order_def,
+        steps             => ['tags'],
+        return_context    => 'list',
+        expected_returned => [qw(new paid)],
+    );
 
-    my $nothing = $function->( Local::Fixture::Record->new, qw(customer city) );
-    is( $nothing, undef, 'a stop gives undef in scalar context' );
+    dig_generic_is(
+        test_data         => $test_data,
+        function_name     => $function_name,
+        why               => 'a last step that returns a list, in scalar context',
+        start_def         => $tagged_order_def,
+        steps             => ['tags'],
+        return_context    => 'scalar',
+        expected_returned => 2,
+    );
 
-    my $nothing_from_undef = $function->( undef, 'city' );
-    is( $nothing_from_undef, undef, 'an undef start gives undef in scalar context' );
+    dig_generic_is(
+        test_data         => $test_data,
+        function_name     => $function_name,
+        why               => 'a stop gives an empty list in list context',
+        start_def         => $empty_order_def,
+        steps             => [qw(customer city)],
+        return_context    => 'list',
+        expected_returned => [],
+    );
 
-    # A fresh record for each check, so a step that never ran reads undef
-    my $scalar_order = Local::Fixture::Record->new( customer => Local::Fixture::Record->new( city => 'Oakland' ) );
-    my @list         = $function->( $scalar_order, qw(note_context customer city) );
-    is( $scalar_order->last_context, 'scalar', 'a step before the last runs in scalar context' );
+    dig_generic_is(
+        test_data         => $test_data,
+        function_name     => $function_name,
+        why               => 'a stop gives undef in scalar context',
+        start_def         => $empty_order_def,
+        steps             => [qw(customer city)],
+        return_context    => 'scalar',
+        expected_returned => undef,
+    );
 
+    dig_generic_is(
+        test_data         => $test_data,
+        function_name     => $function_name,
+        why               => 'an undef start gives undef in scalar context',
+        start_def         => undef,
+        steps             => ['city'],
+        return_context    => 'scalar',
+        expected_returned => undef,
+    );
+
+    dig_generic_is(
+        test_data         => $test_data,
+        function_name     => $function_name,
+        why               => 'a step before the last runs in scalar context',
+        start_def         => $empty_order_def,
+        steps             => [qw(note_context last_context)],
+        return_context    => 'list',
+        expected_returned => ['scalar'],
+    );
+
+    # The last step's context shows only on the record afterwards
     my $list_order = Local::Fixture::Record->new;
-    @list = $function->( $list_order, 'note_context' );
+    my @list       = $function->( $list_order, 'note_context' );
     is( $list_order->last_context, 'list', 'the last step runs in list context' );
 
     my $void_order = Local::Fixture::Record->new;
