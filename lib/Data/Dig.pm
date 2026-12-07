@@ -34,13 +34,13 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
     my $last_step_number = @steps;
 
     for my $step_number ( 1 .. $last_step_number ) {
-        my $step = $steps[ $step_number - 1 ];
+        my $step_value = $steps[ $step_number - 1 ];
 
-        if ( !defined $step ) {
+        if ( !defined $step_value ) {
             croak "$function_name: step $step_number is undef";
         }
 
-        if ( ref $step ) {
+        if ( ref $step_value ) {
             croak "$function_name: step $step_number is a reference, not a method name, hash key or array index";
         }
     }
@@ -123,43 +123,43 @@ sub _take_step_in_context {
 # Dies without a newline, like Perl's own errors, so _take_step_in_context
 # croaks the message from the caller's line, after the function name and step
 sub _dig_step {
-    my ( $value, $step ) = @_;
+    my ( $value, $step_value ) = @_;
 
     my $ref = ref $value;
 
     if ( !$ref || blessed $value ) {
-        return $value->$step;
+        return $value->$step_value;
     }
 
     if ( $ref eq 'HASH' ) {
-        return $value->{$step};
+        return $value->{$step_value};
     }
 
     if ( $ref eq 'ARRAY' ) {
-        if ( !_is_array_index($step) ) {
+        if ( !_is_array_index($step_value) ) {
             die 'not an array index, and the value is an unblessed ARRAY reference';
         }
 
-        return $value->[$step];
+        return $value->[$step_value];
     }
 
     die "can't dig into an unblessed $ref reference";
 }
 
 sub _dig_m_step {
-    my ( $value, $step ) = @_;
+    my ( $value, $step_value ) = @_;
 
-    if ( _is_array_index($step) ) {
-        return $value->[$step];
+    if ( _is_array_index($step_value) ) {
+        return $value->[$step_value];
     }
 
-    return $value->$step;
+    return $value->$step_value;
 }
 
 sub _is_array_index {
-    my ($step) = @_;
+    my ($step_value) = @_;
 
-    my $is_array_index = $step =~ /\A-?[0-9]+\z/;
+    my $is_array_index = $step_value =~ /\A-?[0-9]+\z/;
 
     return $is_array_index;
 }
