@@ -14,12 +14,12 @@ use Carp qw(confess croak);
 use Scalar::Util qw(blessed);
 
 sub dig {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_generic
-    unshift @_, 'dig', \&_dig_step;
+    unshift @_, 'dig', \&_step_all_types;
     goto &_dig_generic;
 }
 
 sub dig_m {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_generic
-    unshift @_, 'dig_m', \&_dig_m_step;
+    unshift @_, 'dig_m', \&_step_methods_and_arrays_only;
     goto &_dig_generic;
 }
 
@@ -122,7 +122,7 @@ sub _take_step_in_context {
 
 # Dies without a newline, like Perl's own errors, so _take_step_in_context
 # croaks the message from the caller's line, after the function name and step
-sub _dig_step {
+sub _step_all_types {
     my ( $start, $step_value ) = @_;
 
     my $ref = ref $start;
@@ -146,7 +146,7 @@ sub _dig_step {
     die "can't dig into an unblessed $ref reference";
 }
 
-sub _dig_m_step {
+sub _step_methods_and_arrays_only {
     my ( $start, $step_value ) = @_;
 
     if ( _is_array_index($step_value) ) {
