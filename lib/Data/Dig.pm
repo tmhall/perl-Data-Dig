@@ -3,7 +3,7 @@ package Data::Dig;
 use strict;
 use warnings;
 
-our $VERSION = '0.011';
+our $VERSION = '0.012';
 
 BEGIN {
     our @EXPORT_OK = qw(dig dig_m);
@@ -334,8 +334,6 @@ L<Syntax::Infix::OptionalChain> adds a C<?-E<gt>> operator for Perl 5.38 and
 later.
 
 L<Try::Chain> has one code-ref method per kind of step, and a block form.
-
-L<Data::Diver> walks nested hashes and arrays, but calls no methods.
 
 =head1 AUTHOR
 
