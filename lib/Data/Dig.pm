@@ -16,7 +16,7 @@ use Scalar::Util qw(blessed);
 sub dig {
     my ( $start, @steps ) = @_;
 
-    return _walk(
+    return _dig_generic(
         function_name => 'dig',
         step_sub      => \&_dig_step,
         start         => $start,
@@ -27,7 +27,7 @@ sub dig {
 sub dig_m {
     my ( $start, @steps ) = @_;
 
-    return _walk(
+    return _dig_generic(
         function_name => 'dig_m',
         step_sub      => \&_dig_m_step,
         start         => $start,
@@ -36,7 +36,7 @@ sub dig_m {
 }
 
 # Called in the caller's context, which the last step inherits
-sub _walk {
+sub _dig_generic {
     my %args = @_;
 
     my $function_name = delete $args{function_name};
