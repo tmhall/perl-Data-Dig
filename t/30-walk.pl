@@ -5,7 +5,7 @@ use warnings;
 # exceptions. 30-walk-dig.t and 30-walk-dig_m.t each run this script with
 # their function's name, so both meet every case here
 
-use Test::More tests => 8;
+use Test::More tests => 9;
 
 use FindBin ();
 
@@ -71,8 +71,8 @@ subtest "$function_name(..., undef or reference step, ...) throws" => sub {
     );
 };
 
-subtest "$function_name(false or lone start, ...) returns" => sub {
-    plan tests => 5;
+subtest "$function_name(undef or lone start, ...) returns" => sub {
+    plan tests => 3;
 
     my $test_data = Local::TestData->new;
 
@@ -94,24 +94,6 @@ subtest "$function_name(false or lone start, ...) returns" => sub {
     dig_generic_is(
         test_data         => $test_data,
         function_name     => $function_name,
-        why               => 'a start of 0 returns nothing',
-        start_def         => 0,
-        steps             => ['city'],
-        expected_returned => [],
-    );
-
-    dig_generic_is(
-        test_data         => $test_data,
-        function_name     => $function_name,
-        why               => q{a start of '' returns nothing},
-        start_def         => '',
-        steps             => ['city'],
-        expected_returned => [],
-    );
-
-    dig_generic_is(
-        test_data         => $test_data,
-        function_name     => $function_name,
         why               => 'no steps returns the start',
         start_def         => $order_def,
         steps             => [],
@@ -121,10 +103,40 @@ subtest "$function_name(false or lone start, ...) returns" => sub {
     dig_generic_is(
         test_data         => $test_data,
         function_name     => $function_name,
-        why               => 'no steps and a false start returns nothing',
+        why               => 'no steps and a false start returns the start',
         start_def         => 0,
         steps             => [],
-        expected_returned => [],
+        expected_returned => [0],
+    );
+};
+
+subtest "$function_name(false start, ...) throws" => sub {
+    plan tests => 2;
+
+    my $test_data = Local::TestData->new;
+
+    # Perl's own message for 0->method changed in 5.18
+    my $expected_perl_error
+        = $] < 5.018
+        ? q{Can't call method "city" without a package or object reference}
+        : q{Can't locate object method "city" via package "0" (perhaps you forgot to load "0"?)};
+
+    dig_generic_dies(
+        test_data          => $test_data,
+        function_name      => $function_name,
+        why                => 'a start of 0 is not a stop, and the first step is taken',
+        start_def          => 0,
+        steps              => ['city'],
+        expected_exception => "$function_name: step 1, 'city': $expected_perl_error",
+    );
+
+    dig_generic_dies(
+        test_data          => $test_data,
+        function_name      => $function_name,
+        why                => q{a start of '' is not a stop, and the first step is taken},
+        start_def          => '',
+        steps              => ['city'],
+        expected_exception => qq{$function_name: step 1, 'city': Can't call method "city" without a package or object reference},
     );
 };
 

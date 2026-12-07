@@ -1,5 +1,10 @@
 Revision history for Data-Dig
 
+0.006  Not Released
+    [Changed]
+    - Stop only at an undef start: a start of 0 or '' is walked, and
+      throws at the first step, like a false value part-way (#10)
+
 0.005  Not Released
     [Internal]
     - Check return context in the shared dig and dig_m tests with the

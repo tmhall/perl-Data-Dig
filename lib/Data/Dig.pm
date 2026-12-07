@@ -3,7 +3,7 @@ package Data::Dig;
 use strict;
 use warnings;
 
-our $VERSION = '0.005';
+our $VERSION = '0.006';
 
 BEGIN {
     our @EXPORT_OK = qw(dig dig_m);
@@ -58,7 +58,7 @@ sub _walk {
         }
     }
 
-    return        if !$start;
+    return        if !defined $start;
     return $start if !@$steps;
 
     my @steps_before_last = @$steps;
@@ -215,8 +215,8 @@ step after it. C<dig> and C<dig_m> walk the chain once.
 
 Both follow one rule: each step does what the plain chain,
 C<$x-E<gt>a-E<gt>b>, would do, except that the walk returns nothing as soon as
-a link is C<undef>. Unlike the guarded chain, only C<undef> stops it once it
-has started; see L</Stopping>.
+a link is C<undef>. Unlike the guarded chain, only C<undef> stops it, even at
+the start; see L</Stopping>.
 
 They need no new syntax, and work on Perl 5.8.1 and later.
 
@@ -282,17 +282,19 @@ throws on anything that is not an object or a class name.
 
 =head2 Stopping
 
-A false start, such as C<undef>, C<0> or C<''>, returns nothing: an empty list
-in list context and C<undef> in scalar context. This matches the
-guarded chain the call replaces, and a false start could never be dug into
-anyway.
+Only C<undef> stops the walk: an C<undef> start, or C<undef> from a step
+before the last. The walk then returns nothing: an empty list in list context
+and C<undef> in scalar context.
 
-After the start, only C<undef> from a step before the last stops the walk.
-Unlike the guarded chain, a defined false value part-way along, such as C<0>
-or C<''>, is not a stop: the next step is taken on it, and throws, as it would
-in the plain chain.
+Unlike the guarded chain, a defined false value, such as C<0> or C<''>, is not
+a stop, at the start or part-way along: the next step is taken on it, and
+throws, as it would in the plain chain. C<undef> is how Perl says a value is
+absent, while C<0> or C<''> where an object or a hash was expected is more
+likely a bug, better reported than taken for "nothing here". Optional
+chaining elsewhere, such as JavaScript's C<?.> and Ruby's C<dig>, stops only
+on null or nil too.
 
-With no steps, the start is returned, unless it is false.
+With no steps, the start is returned, unless it is C<undef>.
 
 =head2 Context
 
