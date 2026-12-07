@@ -17,10 +17,10 @@ sub dig {
     my ( $start, @steps ) = @_;
 
     return _walk(
-        function  => 'dig',
-        take_step => \&_dig_step,
-        start     => $start,
-        steps     => \@steps,
+        function_name => 'dig',
+        take_step     => \&_dig_step,
+        start         => $start,
+        steps         => \@steps,
     );
 }
 
@@ -28,10 +28,10 @@ sub dig_m {
     my ( $start, @steps ) = @_;
 
     return _walk(
-        function  => 'dig_m',
-        take_step => \&_dig_m_step,
-        start     => $start,
-        steps     => \@steps,
+        function_name => 'dig_m',
+        take_step     => \&_dig_m_step,
+        start         => $start,
+        steps         => \@steps,
     );
 }
 
@@ -39,10 +39,10 @@ sub dig_m {
 sub _walk {
     my %args = @_;
 
-    my $function  = delete $args{function};
-    my $take_step = delete $args{take_step};
-    my $start     = delete $args{start};
-    my $steps     = delete $args{steps};
+    my $function_name = delete $args{function_name};
+    my $take_step     = delete $args{take_step};
+    my $start         = delete $args{start};
+    my $steps         = delete $args{steps};
 
     confess "Unrecognized parameters: @{[ keys %args ]}" if keys %args;
 
@@ -52,11 +52,11 @@ sub _walk {
         my $step = $steps->[ $step_number - 1 ];
 
         if ( !defined $step ) {
-            croak "$function: step $step_number is undef";
+            croak "$function_name: step $step_number is undef";
         }
 
         if ( ref $step ) {
-            croak "$function: step $step_number is a reference, not a method name, hash key or array index";
+            croak "$function_name: step $step_number is a reference, not a method name, hash key or array index";
         }
     }
 
@@ -68,22 +68,22 @@ sub _walk {
     # Steps before the last, in scalar context by assignment
     for my $step_number ( 1 .. $last_step_number - 1 ) {
         $value = _take_step_in_context(
-            function    => $function,
-            take_step   => $take_step,
-            value       => $value,
-            step        => $steps->[ $step_number - 1 ],
-            step_number => $step_number,
+            function_name => $function_name,
+            take_step     => $take_step,
+            value         => $value,
+            step          => $steps->[ $step_number - 1 ],
+            step_number   => $step_number,
         );
 
         return if !defined $value;
     }
 
     return _take_step_in_context(
-        function    => $function,
-        take_step   => $take_step,
-        value       => $value,
-        step        => $steps->[-1],
-        step_number => $last_step_number,
+        function_name => $function_name,
+        take_step     => $take_step,
+        value         => $value,
+        step          => $steps->[-1],
+        step_number   => $last_step_number,
     );
 }
 
@@ -92,11 +92,11 @@ sub _walk {
 sub _take_step_in_context {
     my %args = @_;
 
-    my $function    = delete $args{function};
-    my $take_step   = delete $args{take_step};
-    my $value       = delete $args{value};
-    my $step        = delete $args{step};
-    my $step_number = delete $args{step_number};
+    my $function_name = delete $args{function_name};
+    my $take_step     = delete $args{take_step};
+    my $value         = delete $args{value};
+    my $step          = delete $args{step};
+    my $step_number   = delete $args{step_number};
 
     confess "Unrecognized parameters: @{[ keys %args ]}" if keys %args;
 
@@ -127,7 +127,7 @@ sub _take_step_in_context {
         /x;
 
         if ( !ref $error && $error =~ s/$at_this_file// ) {
-            croak "$function: step $step_number, '$step': $error";
+            croak "$function_name: step $step_number, '$step': $error";
         }
 
         die $error;
@@ -137,7 +137,7 @@ sub _take_step_in_context {
 }
 
 # Dies without a newline, like Perl's own errors, so _take_step_in_context
-# croaks the message from the caller's line, after the function and step
+# croaks the message from the caller's line, after the function name and step
 sub _dig_step {
     my ( $value, $step ) = @_;
 
