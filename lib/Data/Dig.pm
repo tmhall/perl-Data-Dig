@@ -48,25 +48,24 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
     return        if !defined $start;
     return $start if !$last_step_number;
 
-    my $value = $start;
-
-    # Steps before the last, in scalar context by assignment
+    # Steps before the last, in scalar context by assignment; each result is
+    # the next step's start
     for my $step_number ( 1 .. $last_step_number - 1 ) {
-        $value = _take_step_in_context(
+        $start = _take_step_in_context(
             function_name => $function_name,
             step_sub      => $step_sub,
-            value         => $value,
+            start         => $start,
             step          => $steps[ $step_number - 1 ],
             step_number   => $step_number,
         );
 
-        return if !defined $value;
+        return if !defined $start;
     }
 
     return _take_step_in_context(
         function_name => $function_name,
         step_sub      => $step_sub,
-        value         => $value,
+        start         => $start,
         step          => $steps[-1],
         step_number   => $last_step_number,
     );
@@ -79,7 +78,7 @@ sub _take_step_in_context {
 
     my $function_name = delete $args{function_name};
     my $step_sub      = delete $args{step_sub};
-    my $value         = delete $args{value};
+    my $start         = delete $args{start};
     my $step          = delete $args{step};
     my $step_number   = delete $args{step_number};
 
@@ -90,13 +89,13 @@ sub _take_step_in_context {
 
     my $lived = eval {
         if ($wantarray) {
-            @result = $step_sub->( $value, $step );
+            @result = $step_sub->( $start, $step );
 
         } elsif ( defined $wantarray ) {
-            $result[0] = $step_sub->( $value, $step );
+            $result[0] = $step_sub->( $start, $step );
 
         } else {
-            $step_sub->( $value, $step );
+            $step_sub->( $start, $step );
         }
 
         1;
