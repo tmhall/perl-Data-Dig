@@ -1,5 +1,9 @@
 Revision history for Data-Dig
 
+0.012  Not Released
+    [Changed]
+    - Drop Data::Diver from SEE ALSO (#24)
+
 0.011  Not Released
     [Internal]
     - Name the parts of the dig for what they are, and hand dig and dig_m on
