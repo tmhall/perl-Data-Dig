@@ -1,5 +1,9 @@
 Revision history for Data-Dig
 
+0.013  Not Released
+    [Internal]
+    - CI runs the tests four at a time (#26)
+
 0.012  Not Released
     [Changed]
     - Drop Data::Diver from SEE ALSO (#24)
