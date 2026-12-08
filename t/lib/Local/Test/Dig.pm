@@ -20,7 +20,7 @@ BEGIN {
     );
 }
 
-use Exporter 5.57 qw(import);    # first, so a module loaded below can import from this one
+use Exporter 5.57 qw(import);    # first: guards against a future circular use
 use Carp qw(confess);
 use List::Util qw(first);
 use Test::Builder;

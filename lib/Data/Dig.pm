@@ -3,7 +3,7 @@ package Data::Dig;
 use strict;
 use warnings;
 
-our $VERSION = '0.014';
+our $VERSION = '0.015';
 
 BEGIN {
     our @EXPORT_OK = qw(
@@ -12,7 +12,7 @@ BEGIN {
     );
 }
 
-use Exporter 5.57 qw(import);    # first, so a module loaded below can import from this one
+use Exporter 5.57 qw(import);    # first: guards against a future circular use
 use Carp qw(confess croak);
 use Scalar::Util qw(blessed);
 
