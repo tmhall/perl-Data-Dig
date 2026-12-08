@@ -1,5 +1,9 @@
 Revision history for Data-Dig
 
+0.014  Not Released
+    [Internal]
+    - List exported names one per line (#28)
+
 0.013  Not Released
     [Internal]
     - CI runs the tests four at a time (#26)
