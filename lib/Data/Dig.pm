@@ -3,10 +3,13 @@ package Data::Dig;
 use strict;
 use warnings;
 
-our $VERSION = '0.013';
+our $VERSION = '0.014';
 
 BEGIN {
-    our @EXPORT_OK = qw(dig dig_m);
+    our @EXPORT_OK = qw(
+        dig
+        dig_m
+    );
 }
 
 use Exporter 5.57 qw(import);    # first, so a module loaded below can import from this one
