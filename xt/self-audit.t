@@ -3,7 +3,7 @@ use warnings;
 
 use Test::More;
 
-# Dist audits own code; Test::CodeAudit isn't on CPAN yet, so authors and CI only
+# Dist audits own code, so authors and CI only
 if ( my $skip_reason = skip_reason_for_code_audit() ) {
     plan skip_all => $skip_reason;
 } else {
