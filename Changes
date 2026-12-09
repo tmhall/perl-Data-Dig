@@ -1,5 +1,9 @@
 Revision history for Data-Dig
 
+0.016  Not Released
+    [Internal]
+    - Check out Test::CodeAudit without a deploy key, now that it is public (#32)
+
 0.015  Not Released
     [Internal]
     - Say Exporter is loaded first to guard against a future circular use (#30)
