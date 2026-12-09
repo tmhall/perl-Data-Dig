@@ -3,7 +3,7 @@ package Data::Dig;
 use strict;
 use warnings;
 
-our $VERSION = '0.015';
+our $VERSION = '0.016';
 
 BEGIN {
     our @EXPORT_OK = qw(
