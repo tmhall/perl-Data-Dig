@@ -1,5 +1,9 @@
 Revision history for Data-Dig
 
+0.020  Not Released
+    [Internal]
+    - Compare Ruby's dig with Data::Dig in docs/, outside the distribution (#4)
+
 0.019  Not Released
     [Fixed]
     - Leave the caller's $@ alone in dig and dig_m (#17)
