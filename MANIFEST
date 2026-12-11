@@ -11,6 +11,7 @@ t/20-dig.t
 t/30-walk-dig.t
 t/30-walk-dig_m.t
 t/30-walk.pl
+t/40-callers-eval-error.t
 t/lib/Local/Fixture/Autoloaded.pm
 t/lib/Local/Fixture/BlessedArray.pm
 t/lib/Local/Fixture/DiggableRecord.pm
