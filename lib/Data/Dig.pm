@@ -6,15 +6,36 @@ use warnings;
 our $VERSION = '0.020';
 
 BEGIN {
+    ## no critic (ClassHierarchies::ProhibitExplicitISA)
+
     our @EXPORT_OK = qw(
         dig
         dig_m
     );
+
+    # Global, and not use parent, which isn't core before 5.10.1
+    our @ISA = qw(
+        Exporter::Tiny
+    );
 }
 
-use Exporter 5.57 qw(import);    # first: guards against a future circular use
 use Carp qw(confess croak);
+use Exporter::Tiny 1.000000 ();
 use Scalar::Util qw(blessed);
+
+# Exporter::Tiny takes an unknown tag, such as a misspelled :all, as an
+# option for a subclass, and imports nothing: die instead. Its own tags pass.
+sub _exporter_expand_tag {    ## no critic (Subroutines::ProhibitUnusedPrivateSubroutines) called by Exporter::Tiny
+    my ( $class, $name, @rest ) = @_;
+
+    my %is_exporter_tiny_tag = map { $_ => 1 } qw(all default lexical);
+
+    if ( !$is_exporter_tiny_tag{$name} ) {
+        confess "Unrecognized import tag: $name";
+    }
+
+    return $class->SUPER::_exporter_expand_tag( $name, @rest );
+}
 
 sub dig {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_generic
     unshift @_, 'dig', \&_step_all_types;
@@ -225,9 +246,21 @@ They need no new syntax, and work on Perl 5.8.1 and later.
 
 =head1 FUNCTIONS
 
-Neither function is exported by default. Ask for them by name:
+Neither function is exported by default. Ask for them by name, or for both
+with C<:all>:
 
     use Data::Dig qw(dig dig_m);
+    use Data::Dig qw(:all);
+
+C<dig> is a common name, so if it clashes with a sub of your own, import it
+under another name:
+
+    use Data::Dig dig => { -as => 'dig_into' };
+
+    my $city = dig_into( $order, qw(customer address city) );
+
+Importing is done by L<Exporter::Tiny>, so its other options work too. A
+misspelled tag, such as C<:al>, dies rather than importing nothing.
 
 Each takes a starting value and a list of steps. The list may be empty, and it
 may come from data, as in C<dig( $obj, @$steps )>.
