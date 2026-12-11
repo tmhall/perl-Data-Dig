@@ -1,5 +1,9 @@
 Revision history for Data-Dig
 
+0.018  Not Released
+    [Internal]
+    - Test that dig and dig_m clear the caller's $@ when they return (#17)
+
 0.017  Not Released
     [Internal]
     - Install Test::CodeAudit from CPAN in CI (#34)
