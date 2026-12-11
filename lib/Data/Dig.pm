@@ -6,7 +6,7 @@ use warnings;
 our $VERSION = '0.020';
 
 BEGIN {
-    ## no critic (ClassHierarchies::ProhibitExplicitISA)
+    ## no critic (ClassHierarchies::ProhibitExplicitISA Variables::RequireLocalizedPunctuationVars)
 
     our @EXPORT_OK = qw(
         dig
