@@ -3,7 +3,7 @@ package Data::Dig;
 use strict;
 use warnings;
 
-our $VERSION = '0.022';
+our $VERSION = '0.023';
 
 BEGIN {
     ## no critic (ClassHierarchies::ProhibitExplicitISA Variables::RequireLocalizedPunctuationVars)
@@ -374,6 +374,9 @@ Perl takes a string as a class name, so when a step returns a string, the next
 step calls a class method on it, as the plain chain would.
 
 =head1 SEE ALSO
+
+If you know Ruby's C<dig>, L<Data::Dig::FromRuby> lists where this one
+differs, and why.
 
 L<Syntax::Infix::OptionalChain> adds a C<?-E<gt>> operator for Perl 5.38 and
 later.

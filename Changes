@@ -1,5 +1,10 @@
 Revision history for Data-Dig
 
+0.023  Not Released
+    [Added]
+    - Data::Dig::FromRuby, a page on where dig differs from Ruby's dig, and
+      why (#41)
+
 0.022  Not Released
     [Internal]
     - Pin the B::Keywords and PPI that Perl::Critic uses in the lint job, and
