@@ -1,5 +1,10 @@
 Revision history for Data-Dig
 
+0.021  Not Released
+    [Added]
+    - Import dig under another name with -as, or both with :all, through
+      Exporter::Tiny, now a prerequisite (#38)
+
 0.020  Not Released
     [Internal]
     - Compare Ruby's dig with Data::Dig in docs/, outside the distribution (#4)

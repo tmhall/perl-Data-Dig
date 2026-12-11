@@ -11,7 +11,9 @@ WriteMakefile(
     LICENSE          => 'perl_5',
     MIN_PERL_VERSION => '5.008001',
 
-    PREREQ_PM     => {},
+    PREREQ_PM => {
+        'Exporter::Tiny' => '1.000000',
+    },
     TEST_REQUIRES => {
         'Test::More' => '0.96',    # subtest
     },
