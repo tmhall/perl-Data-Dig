@@ -1,8 +1,8 @@
 use strict;
 use warnings;
 
-# What dig and dig_m do to the caller's $@. Each step runs in an eval, so a
-# walk that returns clears it (#17)
+# What dig and dig_m do to the caller's $@. Each step runs in an eval, yet a
+# walk that returns leaves it as it was (#17)
 
 use Test::More tests => 2;
 
@@ -22,7 +22,7 @@ my @functions = (    #
 # As if the caller had just caught an error of its own
 my $callers_error = "an earlier error\n";
 
-subtest q{dig(...) and dig_m(...) clear the caller's $@ when they return} => sub {
+subtest q{dig(...) and dig_m(...) leave the caller's $@ alone when they return} => sub {
     my @cases = (
         {   steps => [qw(customer city)],
             why   => 'a walk that returns a value',
@@ -47,7 +47,7 @@ subtest q{dig(...) and dig_m(...) clear the caller's $@ when they return} => sub
         new   => { customer => $customer_def },
     );
 
-    my $expected_error_after_call = '';
+    my $expected_error_after_call = $callers_error;
     my $formatted_expected_error  = $test_data->format_value($expected_error_after_call);
 
     for my $function_entry (@functions) {

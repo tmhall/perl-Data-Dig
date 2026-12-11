@@ -3,7 +3,7 @@ package Data::Dig;
 use strict;
 use warnings;
 
-our $VERSION = '0.018';
+our $VERSION = '0.019';
 
 BEGIN {
     our @EXPORT_OK = qw(
@@ -89,24 +89,33 @@ sub _take_step_in_context {
 
     my $wantarray = wantarray;
     my @result;
+    my $error;
 
-    my $lived = eval {
-        if ($wantarray) {
-            @result = $step_sub->( $start, $step_value );
+    # The caller's $@ is restored as the block ends; rethrown only after,
+    # since before 5.14 a die while $@ is localized can lose the error
+    my $lived = do {
+        local $@ = '';
 
-        } elsif ( defined $wantarray ) {
-            $result[0] = $step_sub->( $start, $step_value );
+        my $step_lived = eval {
+            if ($wantarray) {
+                @result = $step_sub->( $start, $step_value );
 
-        } else {
-            $step_sub->( $start, $step_value );
-        }
+            } elsif ( defined $wantarray ) {
+                $result[0] = $step_sub->( $start, $step_value );
 
-        1;
+            } else {
+                $step_sub->( $start, $step_value );
+            }
+
+            1;
+        };
+
+        $error = $@;
+
+        $step_lived;
     };
 
     if ( !$lived ) {
-        my $error = $@;
-
         my $at_this_file = qr/
             [ ] at [ ] \Q${\__FILE__}\E [ ] line [ ] \d+
             (?: , [ ] <[^>]*> [ ] (?: line | chunk ) [ ] \d+ )?    # last filehandle read
