@@ -1,5 +1,6 @@
 Changes
 lib/Data/Dig.pm
+lib/Data/Dig/FromRuby.pod
 LICENSE
 Makefile.PL
 MANIFEST
