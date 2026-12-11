@@ -61,7 +61,7 @@ So a Ruby step is always a key, an index or a member name. No arbitrary method i
 
 ## Open
 
-Only **4b** is open: should `dig` honor the "define `dig` to take part" protocol, calling `$value->dig(@rest)` when a value part-way along has its own `dig` and returning its result?
+Only **4b** is open, in [#40](https://github.com/tmhall/perl-Data-Dig/issues/40): should `dig` honor the "define `dig` to take part" protocol, calling `$value->dig(@rest)` when a value part-way along has its own `dig` and returning its result?
 
 - *For:* it is Ruby's extension point, and it lets a class decide how it is walked (for example a lazy-loading collection).
 - *Against:* it needs a `can('dig')` check, which [#1](https://github.com/tmhall/perl-Data-Dig/issues/1) rejected because of `AUTOLOAD`, or it misfires on classes that merely have an unrelated `dig` method. It also hands the walk over mid-way, so context, the stop rule and the error messages would depend on someone else's code. And any class that imports `Data::Dig::dig` as a method already gets the same walk, so there is nothing to delegate to.
@@ -70,5 +70,5 @@ The lean is **explicitly not**, documented in the differences section.
 
 ## Follow-ups
 
-- Decide 4b.
-- Add a POD section, "Differences from Ruby's `dig`", built from the rows marked *deliberately different* above, plus the tied-hash sentence from 3b.
+- [#40](https://github.com/tmhall/perl-Data-Dig/issues/40): decide 4b.
+- [#41](https://github.com/tmhall/perl-Data-Dig/issues/41): add a POD section, "Differences from Ruby's `dig`", built from the rows marked *deliberately different* above, plus the tied-hash sentence from 3b.
