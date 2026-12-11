@@ -39,7 +39,7 @@ So a Ruby step is always a key, an index or a member name. No arbitrary method i
 | 3b | Hash default: `Hash.new(:d).dig(:x)` | "respects Hash's default" | `:d`; a default proc also works; `Hash.new({y: 1}).dig(:x, :y)` is `1` | Perl hashes have no default. A **tied** hash's `FETCH` is used, so a tied hash with a default gives it (`'default'`) | **Same** in spirit: both read the way `$h->{k}` / `h[k]` does. Worth one POD sentence about tied hashes |
 | 3c | Hash subclass overriding `[]` | Silent | Ignored: the fast path calls `rb_hash_aref`, not `#[]` | Blessed hashes are never read by key; only their methods are called | **Different**, not worth more than a line |
 | 4a | Arbitrary methods: `{a: "str"}.dig(:a, :length)` | Never calls methods | `TypeError: String does not have #dig method` | `dig` calls methods on objects and class names; that's its purpose | **Deliberately different**: the core of `Data::Dig` ([#1](https://github.com/tmhall/perl-Data-Dig/issues/1)) |
-| 4b | The "define `dig` to join in" protocol: `{a: WithDig.new}.dig(:a, :b, :c)` | "calls #dig on the result of #[] with the remaining arguments" | `obj.dig(:b, :c)`, result returned as is | Calls `->b`, then `->c`, ignoring the object's own `dig` | **Open**: see below |
+| 4b | The "define `dig` to join in" protocol: `{a: WithDig.new}.dig(:a, :b, :c)` | "calls #dig on the result of #[] with the remaining arguments" | `obj.dig(:b, :c)`, result returned as is | Calls `->b`, then `->c`, ignoring the object's own `dig` | **Deliberately different**: finding a `dig` needs `can`, which breaks `AUTOLOAD`, and handing over mid-walk puts the stop rule, context and errors in someone else's code ([#40](https://github.com/tmhall/perl-Data-Dig/issues/40), see below) |
 | 4c | `method_missing` / `AUTOLOAD` | Silent | `method_missing` receives `:dig` with the remaining steps | `AUTOLOAD` receives each step's method; no `can` check ([#1](https://github.com/tmhall/perl-Data-Dig/issues/1)) | **Same** in spirit |
 | 5a | Negative index: `[1,2,3].dig(-1)` | Spec digs `-1` | `3`; out of range (`-4`, `5`) is `nil` | `3`; out of range is `undef`, a stop | **Same** |
 | 5b | Integer-like string: `[1,2,3].dig("1")` | Silent | `TypeError: no implicit conversion of String into Integer` | `2` (also `'01'`); the test is `/\A-?[0-9]+\z/` | **Deliberately different**: Perl has no string/number distinction, and steps often come from `qw()` or config |
@@ -59,16 +59,15 @@ So a Ruby step is always a key, an index or a member name. No arbitrary method i
 | 9d | Frozen objects | Silent | Irrelevant: `dig` only reads | Read-only values likewise; no autovivification | **Same** |
 | 9e | Keyword-looking args: `h.dig(:a, b: 2)` | Silent | The hash `{b: 2}` is taken as a positional key, giving `nil` | n/a | n/a |
 
-## Open
+## Decided: 4b
 
-Only **4b** is open: should `dig` honor the "define `dig` to take part" protocol, calling `$value->dig(@rest)` when a value part-way along has its own `dig` and returning its result?
+**4b** was the last open row: should `dig` honor the "define `dig` to take part" protocol, calling `$value->dig(@rest)` when a value part-way along has its own `dig` and returning its result?
 
 - *For:* it is Ruby's extension point, and it lets a class decide how it is walked (for example a lazy-loading collection).
 - *Against:* it needs a `can('dig')` check, which [#1](https://github.com/tmhall/perl-Data-Dig/issues/1) rejected because of `AUTOLOAD`, or it misfires on classes that merely have an unrelated `dig` method. It also hands the walk over mid-way, so context, the stop rule and the error messages would depend on someone else's code. And any class that imports `Data::Dig::dig` as a method already gets the same walk, so there is nothing to delegate to.
 
-The lean is **explicitly not**, documented in the differences section.
+Decided **explicitly not** in [#40](https://github.com/tmhall/perl-Data-Dig/issues/40), to be documented in the differences section.
 
 ## Follow-ups
 
-- Decide 4b.
-- Add a POD section, "Differences from Ruby's `dig`", built from the rows marked *deliberately different* above, plus the tied-hash sentence from 3b.
+- Add a POD section ([#41](https://github.com/tmhall/perl-Data-Dig/issues/41)), "Differences from Ruby's `dig`", built from the rows marked *deliberately different* above, plus the tied-hash sentence from 3b.
