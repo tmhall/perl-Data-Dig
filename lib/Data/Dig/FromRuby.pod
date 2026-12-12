@@ -57,7 +57,7 @@ L<Data::Dig>
 
 Miller Hall
 
-=head1 LICENSE
+=head1 COPYRIGHT AND LICENSE
 
 This software is copyright (c) 2026 by Miller Hall.
 

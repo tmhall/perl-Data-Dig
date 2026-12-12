@@ -1,5 +1,9 @@
 Revision history for Data-Dig
 
+0.024  Not Released
+    [Changed]
+    - Tighten the POD, with the perl-pod skill (#48)
+
 0.023  Not Released
     [Added]
     - Data::Dig::FromRuby, a page on where dig differs from Ruby's dig, and
