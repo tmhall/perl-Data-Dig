@@ -315,6 +315,8 @@ Unlike the guarded chain, a defined false value, such as C<0> or C<''>, is not
 a stop: the next step is taken on it, and throws, as it would in the plain
 chain.
 
+With no steps, the start is returned, unless it is C<undef>.
+
 =head2 Context
 
 Every step before the last runs in scalar context. The last step runs in the
@@ -340,8 +342,8 @@ and the step:
 
     dig: step 2, 'address': Can't locate object method "address" via package "My::Customer" at order.pl line 12.
 
-Every other exception, such as a C<die> inside a method, is rethrown
-untouched.
+Every other exception, such as a C<die> inside a method, or an exception
+object, is rethrown untouched.
 
 =head1 SEE ALSO
 
