@@ -347,7 +347,13 @@ object, is rethrown untouched.
 
 =head1 SEE ALSO
 
-L<Data::Dig::FromRuby>, L<Syntax::Infix::OptionalChain>, L<Try::Chain>
+If you know Ruby's C<dig>, L<Data::Dig::FromRuby> lists where this one
+differs, and why.
+
+L<Syntax::Infix::OptionalChain> adds a C<?-E<gt>> operator for Perl 5.38 and
+later.
+
+L<Try::Chain> has one code-ref method per kind of step, and a block form.
 
 =head1 AUTHOR
 
