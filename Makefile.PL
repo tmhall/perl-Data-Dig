@@ -7,7 +7,7 @@ WriteMakefile(
     NAME             => 'Data::Dig',
     VERSION_FROM     => 'lib/Data/Dig.pm',
     ABSTRACT_FROM    => 'lib/Data/Dig.pm',
-    AUTHOR           => 'Miller Hall',
+    AUTHOR           => 'Miller Hall <tmhall@cpan.org>',
     LICENSE          => 'perl_5',
     MIN_PERL_VERSION => '5.008001',
 
