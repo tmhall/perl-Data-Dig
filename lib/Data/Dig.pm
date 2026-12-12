@@ -247,23 +247,11 @@ They need no new syntax, and work on Perl 5.8.1 and later.
 =head1 FUNCTIONS
 
 Neither function is exported by default. Ask for them by name, or for both
-with C<:all>:
+with C<:all>. Importing is done by L<Exporter::Tiny>, so its options work too,
+such as renaming C<dig> if it clashes with a sub of your own:
 
-    use Data::Dig qw(dig dig_m);
     use Data::Dig qw(:all);
-
-C<dig> is a common name, so if it clashes with a sub of your own, import it
-under another name:
-
     use Data::Dig dig => { -as => 'dig_into' };
-
-    my $city = dig_into( $order, qw(customer address city) );
-
-Importing is done by L<Exporter::Tiny>, so its other options work too. A
-misspelled tag, such as C<:al>, dies rather than importing nothing.
-
-Each takes a starting value and a list of steps. The list may be empty, and it
-may come from data, as in C<dig( $obj, @$steps )>.
 
 Either one also works as a method once imported into a class, since the
 invocant is then the starting value: C<$obj-E<gt>dig(qw(a b c))>.
@@ -272,16 +260,28 @@ invocant is then the starting value: C<$obj-E<gt>dig(qw(a b c))>.
 
     my $value = dig( $start, @steps );
 
+Returns the last step's result, or nothing if the walk stops; see L</Stopping>.
+
+=head3 $start
+
+The value to walk from.
+
+=head3 @steps
+
+The method names, hash keys and array indexes to take in turn. The list may be
+empty, and may come from data, as in C<dig( $obj, @$steps )>.
+
 The value in hand at each step, not only the starting one, decides what the
 step does:
 
 =over 4
 
 =item * A blessed object, or a string, which Perl takes as a class name: the
-step is a method call, C<$value-E<gt>$step>.
+step is a method call, C<$value-E<gt>$step>. A blessed hash is never read by
+key.
 
 =item * An unblessed HASH reference: the step is a key, C<$value-E<gt>{$step}>,
-even when it looks like an integer.
+even when it looks like an integer. Walking never autovivifies.
 
 =item * An unblessed ARRAY reference: the step must be an integer, which may be
 negative, and is an index, C<$value-E<gt>[$step]>. Any other step croaks, where
@@ -291,26 +291,27 @@ Perl would quietly read index 0.
 
 =back
 
-So a method can hand back a decoded JSON hash and the walk carries on into it.
-A blessed hash is never read by key, only through its methods. Walking never
-autovivifies, and a missing key stops the walk just as a key holding C<undef>
-does.
-
 =head2 dig_m
 
     my $value = dig_m( $start, @steps );
 
-Every step means the same thing whatever the data holds:
+Returns the last step's result, or nothing if the walk stops; see L</Stopping>.
+
+=head3 $start
+
+The value to walk from.
+
+=head3 @steps
+
+As for C<dig>, but every step means the same thing whatever the data holds:
 
 =over 4
 
 =item * An integer step, which may be negative, such as C<0> or C<-1>, is
 always an array index, C<$value-E<gt>[$step]>. This works on array
-references, array-based objects and objects that overload C<@{}>, and throws
-on anything else.
+references, array-based objects and objects that overload C<@{}>.
 
-=item * Any other step is always a method call, C<$value-E<gt>$step>, and
-throws on anything that is not an object or a class name.
+=item * Any other step is always a method call, C<$value-E<gt>$step>.
 
 =back
 
@@ -323,24 +324,16 @@ before the last. The walk then returns nothing: an empty list in list context
 and C<undef> in scalar context.
 
 Unlike the guarded chain, a defined false value, such as C<0> or C<''>, is not
-a stop, at the start or part-way along: the next step is taken on it, and
-throws, as it would in the plain chain. C<undef> is how Perl says a value is
-absent, while C<0> or C<''> where an object or a hash was expected is more
-likely a bug, better reported than taken for "nothing here". Optional
-chaining elsewhere, such as JavaScript's C<?.> and Ruby's C<dig>, stops only
-on null or nil too.
-
-With no steps, the start is returned, unless it is C<undef>.
+a stop: the next step is taken on it, and throws, as it would in the plain
+chain.
 
 =head2 Context
 
 Every step before the last runs in scalar context. The last step runs in the
-caller's context, and its result is returned as it is, so a method that
-returns a list still does.
+caller's context, so a method that returns a list still does.
 
-That means a call in list context can return an empty list. When building a
-hash or a list of arguments, where an empty list would shift every pair after
-it, call it in scalar context:
+When building a hash or a list of arguments, where a stop's empty list would
+shift every pair after it, call it in scalar context:
 
     my %row = (
         city => scalar dig( $order, qw(customer address city) ),
@@ -350,44 +343,27 @@ it, call it in scalar context:
 =head2 Exceptions
 
 Each step is a plain call, so whatever the plain chain would throw, these
-throw too. Nothing is trapped.
+throw too. Nothing is trapped, and no step checks C<can> first, so C<AUTOLOAD>
+methods work.
 
-Perl's own errors from the step itself, such as C<Can't locate object method>
-or C<Not an ARRAY reference>, are rethrown with L<Carp/croak>, so they are
-reported from the caller's line. The message names the function, the step's
-number, counting from 1, and the step:
+Perl's own errors from the step itself are rethrown with L<Carp/croak>, from
+the caller's line, naming the function, the step's number, counting from 1,
+and the step:
 
     dig: step 2, 'address': Can't locate object method "address" via package "My::Customer" at order.pl line 12.
 
-Every other exception, such as a C<die> inside a method, or an exception
-object, is rethrown untouched.
-
-No step checks C<can> first, as that would break classes that rely on
-C<AUTOLOAD>.
-
-A step that is C<undef> or a reference croaks before the walk starts, whatever
-the starting value is.
-
-=head2 Strings part-way along
-
-Perl takes a string as a class name, so when a step returns a string, the next
-step calls a class method on it, as the plain chain would.
+Every other exception, such as a C<die> inside a method, is rethrown
+untouched.
 
 =head1 SEE ALSO
 
-If you know Ruby's C<dig>, L<Data::Dig::FromRuby> lists where this one
-differs, and why.
-
-L<Syntax::Infix::OptionalChain> adds a C<?-E<gt>> operator for Perl 5.38 and
-later.
-
-L<Try::Chain> has one code-ref method per kind of step, and a block form.
+L<Data::Dig::FromRuby>, L<Syntax::Infix::OptionalChain>, L<Try::Chain>
 
 =head1 AUTHOR
 
 Miller Hall
 
-=head1 LICENSE
+=head1 COPYRIGHT AND LICENSE
 
 This software is copyright (c) 2026 by Miller Hall.
 
