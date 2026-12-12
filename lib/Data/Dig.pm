@@ -253,6 +253,9 @@ such as renaming C<dig> if it clashes with a sub of your own:
     use Data::Dig qw(:all);
     use Data::Dig dig => { -as => 'dig_into' };
 
+Each takes a starting value and a list of steps. The list may be empty, and it
+may come from data, as in C<dig( $obj, @$steps )>.
+
 Either one also works as a method once imported into a class, since the
 invocant is then the starting value: C<$obj-E<gt>dig(qw(a b c))>.
 
@@ -261,15 +264,6 @@ invocant is then the starting value: C<$obj-E<gt>dig(qw(a b c))>.
     my $value = dig( $start, @steps );
 
 Returns the last step's result, or nothing if the walk stops; see L</Stopping>.
-
-=head3 $start
-
-The value to walk from.
-
-=head3 @steps
-
-The method names, hash keys and array indexes to take in turn. The list may be
-empty, and may come from data, as in C<dig( $obj, @$steps )>.
 
 The value in hand at each step, not only the starting one, decides what the
 step does:
@@ -297,13 +291,7 @@ Perl would quietly read index 0.
 
 Returns the last step's result, or nothing if the walk stops; see L</Stopping>.
 
-=head3 $start
-
-The value to walk from.
-
-=head3 @steps
-
-As for C<dig>, but every step means the same thing whatever the data holds:
+Every step means the same thing whatever the data holds:
 
 =over 4
 
