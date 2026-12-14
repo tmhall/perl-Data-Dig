@@ -1,5 +1,10 @@
 Revision history for Data-Dig
 
+0.026  Not Released
+    [Changed]
+    - Add SUPPORT and SOURCE sections to the POD, and link to the Perl
+      licenses from COPYRIGHT AND LICENSE (#54)
+
 0.025_01  2026-12-12
     [Added]
     - First release, a trial: dig and dig_m walk a chain of methods, hash
