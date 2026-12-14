@@ -16,7 +16,8 @@
 ^\.github/
 ^\.perlcriticrc$
 ^\.perltidyrc$
-^CONTRIBUTING\.md$
+^AGENTS\.md$
+^CLAUDE\.md$
 ^tools/
 
 # Research kept for reference

@@ -7,6 +7,9 @@ Revision history for Data-Dig
     [Fixed]
     - Expect Perl's own error for a method called on 0 as the Perl running
       the tests words it, so they pass on blead's new wording (#53)
+    [Internal]
+    - Ship a short CONTRIBUTING.md, with a paragraph on AI use, and add
+      AGENTS.md and CLAUDE.md for coding agents, which don't ship (#58)
 
 0.025_01  2026-12-12
     [Added]
