@@ -355,6 +355,14 @@ later.
 
 L<Try::Chain> has one code-ref method per kind of step, and a block form.
 
+=head1 SUPPORT
+
+Report bugs at L<https://github.com/tmhall/perl-Data-Dig/issues>.
+
+=head1 SOURCE
+
+L<https://github.com/tmhall/perl-Data-Dig>
+
 =head1 AUTHOR
 
 Miller Hall E<lt>tmhall@cpan.orgE<gt>
@@ -363,7 +371,9 @@ Miller Hall E<lt>tmhall@cpan.orgE<gt>
 
 This software is copyright (c) 2026 by Miller Hall E<lt>tmhall@cpan.orgE<gt>.
 
-This is free software; you can redistribute it and/or modify it under the
-same terms as the Perl 5 programming language system itself.
+This library is free software; you can redistribute it and/or modify it under
+the same terms as Perl itself.
+
+See L<https://dev.perl.org/licenses/>
 
 =cut
