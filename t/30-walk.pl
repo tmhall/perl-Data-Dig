@@ -115,11 +115,9 @@ subtest "$function_name(false start, ...) throws" => sub {
 
     my $test_data = Local::TestData->new;
 
-    # Perl's own message for 0->method changed in 5.18
-    my $expected_perl_error
-        = $] < 5.018
-        ? q{Can't call method "city" without a package or object reference}
-        : q{Can't locate object method "city" via package "0" (perhaps you forgot to load "0"?)};
+    # Perl's own message for 0->city, as the Perl running the tests words it
+    my $expected_perl_error = eval { 0->city; 1 } ? 'no error' : $@;
+    $expected_perl_error =~ s/[ ]at[ ].+[ ]line[ ]\d+[.]\n\z//x;
 
     dig_generic_dies(
         test_data          => $test_data,
@@ -212,11 +210,9 @@ subtest "$function_name(..., 0 part-way, ...) throws" => sub {
         new   => { city => 0 },
     );
 
-    # Perl's own message for 0->method changed in 5.18
-    my $expected_perl_error
-        = $] < 5.018
-        ? q{Can't call method "address" without a package or object reference}
-        : q{Can't locate object method "address" via package "0" (perhaps you forgot to load "0"?)};
+    # Perl's own message for 0->address, as the Perl running the tests words it
+    my $expected_perl_error = eval { 0->address; 1 } ? 'no error' : $@;
+    $expected_perl_error =~ s/[ ]at[ ].+[ ]line[ ]\d+[.]\n\z//x;
 
     dig_generic_dies(
         test_data          => $test_data,
