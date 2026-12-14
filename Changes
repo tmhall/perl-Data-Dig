@@ -1,6 +1,6 @@
 Revision history for Data-Dig
 
-0.026  2026-12-13
+0.026  Not Released
     [Changed]
     - Add SUPPORT and SOURCE sections to the POD, and link to the Perl
       licenses from COPYRIGHT AND LICENSE (#54)
