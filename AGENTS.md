@@ -19,11 +19,10 @@ CI runs all four, and also checks that the branch and each commit name an
 issue (`issue-<n>-<name>`, `Issue #<n> ...`). `xt` needs Test::CodeAudit and
 CPAN::Changes. The lint versions are pinned: install them with
 `cpanm Perl::Tidy@$(tools/tidy-check --version) $(tools/critic-check --pins)`.
-CI tests Perl 5.8 and the latest on each push, and every release in between
-once the merge-when-green label is on. `xt` runs on the latest only, with
-`AUTHOR_TESTING=1`, which makes a missing module fail rather than skip. A test
-run that passes but writes to stderr fails CI. CI also runs `make distcheck`
-and `make disttest`.
+CI tests every stable Perl from 5.8 to the latest on each push. `xt` runs on
+the latest only, with `AUTHOR_TESTING=1`, which makes a missing module fail
+rather than skip. A test run that passes but writes to stderr fails CI. CI
+also runs `make distcheck` and `make disttest`.
 
 ## Pitfalls
 

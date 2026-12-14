@@ -10,6 +10,9 @@ Revision history for Data-Dig
     [Internal]
     - Ship a short CONTRIBUTING.md, with a paragraph on AI use, and add
       AGENTS.md and CLAUDE.md for coding agents, which don't ship (#58)
+    - Test every Perl on each push, and merge reviewed pull requests by
+      GitHub's auto-merge in place of the merge-when-green label, now the
+      repository is public (#59)
 
 0.025_01  2026-12-12
     [Added]
