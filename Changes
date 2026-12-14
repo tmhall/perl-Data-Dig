@@ -4,6 +4,9 @@ Revision history for Data-Dig
     [Changed]
     - Add SUPPORT and SOURCE sections to the POD, and link to the Perl
       licenses from COPYRIGHT AND LICENSE (#54)
+    [Fixed]
+    - Expect Perl's own error for a method called on 0 as the Perl running
+      the tests words it, so they pass on blead's new wording (#53)
 
 0.025_01  2026-12-12
     [Added]
