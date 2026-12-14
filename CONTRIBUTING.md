@@ -19,5 +19,5 @@ You don't need to follow this repository's branch and commit naming or add to
 Run the tests with:
 
 ```
-prove -l t
+prove -lr t
 ```

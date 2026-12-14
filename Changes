@@ -13,6 +13,7 @@ Revision history for Data-Dig
     - Test every Perl on each push, and merge reviewed pull requests by
       GitHub's auto-merge in place of the merge-when-green label, now the
       repository is public (#59)
+    - Run prove with -r in CONTRIBUTING.md and AGENTS.md, as CI does (#62)
 
 0.025_01  2026-12-12
     [Added]

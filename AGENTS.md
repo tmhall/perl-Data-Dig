@@ -9,8 +9,8 @@ the first stable release (#59). The code is `lib/Data/Dig.pm`;
 ## Tests and lint
 
 ```
-prove -l t
-prove -l xt
+prove -lr t
+prove -lr xt
 tools/tidy-check
 tools/critic-check
 ```
