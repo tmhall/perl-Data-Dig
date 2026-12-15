@@ -38,12 +38,12 @@ sub _exporter_expand_tag {    ## no critic (Subroutines::ProhibitUnusedPrivateSu
 }
 
 sub dig {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_generic
-    unshift @_, 'dig', \&_step_all_types;
+    unshift @_, 'dig';
     goto &_dig_generic;
 }
 
 sub dig_m {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_generic
-    unshift @_, 'dig_m', \&_step_methods_and_arrays_only;
+    unshift @_, 'dig_m';
     goto &_dig_generic;
 }
 
@@ -52,7 +52,6 @@ sub dig_m {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_generic
 # caller's line, naming the step; the rest pass untouched.
 sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or dig_m added
     my $function_name = shift;
-    my $step_sub      = shift;
 
     my ( $start, @steps ) = @_;
 
@@ -73,6 +72,7 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
     return        if !defined $start;
     return $start if !$last_step_number;
 
+    my $is_dig    = $function_name eq 'dig';
     my $wantarray = wantarray;
 
     # Set as the walk goes, for the error message and the return
@@ -89,10 +89,17 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
                 $step_number = $this_step_number;
                 $step_value  = $steps[ $step_number - 1 ];
 
+                # In dig the start decides, in dig_m the step; a non-reference
+                # is a class name to Perl, so can call methods too
+                my $is_method_call
+                    = $is_dig
+                    ? !ref $start || blessed $start
+                    : !_is_array_index($step_value);
+
                 # Steps before the last, in scalar context by assignment; each
                 # result is the next step's start
                 if ( $step_number < $last_step_number ) {
-                    $start = $step_sub->( $start, $step_value );
+                    $start = $is_method_call ? $start->$step_value : _step_into_data( $is_dig, $start, $step_value );
 
                     if ( !defined $start ) {
                         $stopped = 1;
@@ -100,7 +107,7 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
                     }
 
                 } else {
-                    @result = _take_last_step( $wantarray, $step_sub, $start, $step_value );
+                    @result = _take_last_step( $wantarray, $is_dig, $is_method_call, $start, $step_value );
                 }
             }
 
@@ -134,28 +141,29 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
 # The last step, in the context _dig_generic was called in. Positional
 # parameters, as a hash for named ones would be built on every walk.
 sub _take_last_step {
-    my ( $wantarray, $step_sub, $start, $step_value ) = @_;
+    my ( $wantarray, $is_dig, $is_method_call, $start, $step_value ) = @_;
 
-    return $step_sub->( $start, $step_value ) if $wantarray;
+    return _step_into_data( $is_dig, $start, $step_value ) if !$is_method_call;
 
-    return scalar $step_sub->( $start, $step_value ) if defined $wantarray;
+    return $start->$step_value if $wantarray;
 
-    $step_sub->( $start, $step_value );
+    return scalar $start->$step_value if defined $wantarray;
+
+    $start->$step_value;
 
     return;
 }
 
-# Dies without a newline, like Perl's own errors, so _dig_generic croaks
-# the message from the caller's line, after the function name and step
-sub _step_all_types {
-    my ( $start, $step_value ) = @_;
+# A step that reads a hash or an array: in dig_m, an integer step on any
+# start; in dig, a step on an unblessed reference. Dies without a newline,
+# like Perl's own errors, so _dig_generic croaks the message from the
+# caller's line, after the function name and step.
+sub _step_into_data {
+    my ( $is_dig, $start, $step_value ) = @_;
+
+    return $start->[$step_value] if !$is_dig;
 
     my $ref = ref $start;
-
-    # Non-reference is a class name to Perl, so can call methods too
-    if ( !$ref || blessed $start ) {
-        return $start->$step_value;
-    }
 
     if ( $ref eq 'HASH' ) {
         return $start->{$step_value};
@@ -170,16 +178,6 @@ sub _step_all_types {
     }
 
     die "can't dig into an unblessed $ref reference";
-}
-
-sub _step_methods_and_arrays_only {
-    my ( $start, $step_value ) = @_;
-
-    if ( _is_array_index($step_value) ) {
-        return $start->[$step_value];
-    }
-
-    return $start->$step_value;
 }
 
 sub _is_array_index {
