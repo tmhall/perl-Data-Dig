@@ -4,6 +4,9 @@ Revision history for Data-Dig
     [Changed]
     - Clarify the POD: how dig and dig_m differ, what a stop returns, and
       which errors name the step (#66)
+    [Internal]
+    - Keep release state, such as the latest version, out of AGENTS.md
+      (#70)
 
 0.026  2026-12-15
     [Changed]
