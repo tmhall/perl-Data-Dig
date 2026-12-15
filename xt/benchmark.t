@@ -26,8 +26,8 @@ my $cpu_seconds = 1;
 # latest stable Perl, which CI runs xt on. A change that moves it fails, in
 # either direction: update it when that was the change's aim.
 my @functions = (
-    { function_name => 'dig',   function => \&dig,   expected_times_as_long => 7.4 },
-    { function_name => 'dig_m', function => \&dig_m, expected_times_as_long => 8.1 },
+    { function_name => 'dig',   function => \&dig,   expected_times_as_long => 3.9 },
+    { function_name => 'dig_m', function => \&dig_m, expected_times_as_long => 4.1 },
 );
 
 # For differences between machines; runs on one machine differ by about 2%

@@ -23,6 +23,11 @@ use Carp qw(confess croak);
 use Exporter::Tiny 1.000000 ();
 use Scalar::Util qw(blessed);
 
+# An array index: an integer, which may be negative. Matched with /o, which
+# compiles it once, so it's as fast as the pattern written out; without /o,
+# matching a qr object costs more on each match than calling a sub.
+my $ARRAY_INDEX_RE = qr/\A-?[0-9]+\z/;
+
 # Exporter::Tiny takes an unknown tag, such as a misspelled :all, as an
 # option for a subclass, and imports nothing: die instead. Its own tags pass.
 sub _exporter_expand_tag {    ## no critic (Subroutines::ProhibitUnusedPrivateSubroutines) called by Exporter::Tiny
@@ -38,20 +43,20 @@ sub _exporter_expand_tag {    ## no critic (Subroutines::ProhibitUnusedPrivateSu
 }
 
 sub dig {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_generic
-    unshift @_, 'dig', \&_step_all_types;
+    unshift @_, 'dig';
     goto &_dig_generic;
 }
 
 sub dig_m {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_generic
-    unshift @_, 'dig_m', \&_step_methods_and_arrays_only;
+    unshift @_, 'dig_m';
     goto &_dig_generic;
 }
 
 # Entered by goto from dig and dig_m, in the caller's context, which the last
-# step inherits
+# step inherits. Perl's own errors from a step itself are croaked from the
+# caller's line, naming the step; the rest pass untouched.
 sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or dig_m added
     my $function_name = shift;
-    my $step_sub      = shift;
 
     my ( $start, @steps ) = @_;
 
@@ -72,60 +77,43 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
     return        if !defined $start;
     return $start if !$last_step_number;
 
-    # Steps before the last, in scalar context by assignment; each result is
-    # the next step's start
-    for my $step_number ( 1 .. $last_step_number - 1 ) {
-        $start = _take_step_in_context(
-            function_name => $function_name,
-            start         => $start,
-            step_sub      => $step_sub,
-            step_value    => $steps[ $step_number - 1 ],
-            step_number   => $step_number,
-        );
-
-        return if !defined $start;
-    }
-
-    return _take_step_in_context(
-        function_name => $function_name,
-        start         => $start,
-        step_sub      => $step_sub,
-        step_value    => $steps[-1],
-        step_number   => $last_step_number,
-    );
-}
-
-# One step, in the caller's context. Perl's own errors from the step itself
-# are croaked from the caller's line, naming the step; the rest pass untouched.
-sub _take_step_in_context {
-    my %args = @_;
-
-    my $function_name = delete $args{function_name};
-    my $start         = delete $args{start};
-    my $step_sub      = delete $args{step_sub};
-    my $step_value    = delete $args{step_value};
-    my $step_number   = delete $args{step_number};
-
-    confess "Unrecognized parameters: @{[ keys %args ]}" if keys %args;
-
+    my $is_dig    = $function_name eq 'dig';
     my $wantarray = wantarray;
-    my @result;
-    my $error;
 
-    # The caller's $@ is restored as the block ends; rethrown only after,
-    # since before 5.14 a die while $@ is localized can lose the error
+    # Set as the walk goes, for the error message and the return
+    my ( $step_number, $step_value, $stopped, @result, $error );
+
+    # One eval for the whole walk. The caller's $@ is restored as the block
+    # ends; rethrown only after, since before 5.14 a die while $@ is localized
+    # can lose the error
     my $lived = do {
         local $@ = '';
 
-        my $step_lived = eval {
-            if ($wantarray) {
-                @result = $step_sub->( $start, $step_value );
+        my $walk_lived = eval {
+            for my $this_step_number ( 1 .. $last_step_number ) {
+                $step_number = $this_step_number;
+                $step_value  = $steps[ $step_number - 1 ];
 
-            } elsif ( defined $wantarray ) {
-                $result[0] = $step_sub->( $start, $step_value );
+                # In dig the start decides, in dig_m the step; a non-reference
+                # is a class name to Perl, so can call methods too
+                my $is_method_call
+                    = $is_dig
+                    ? !ref $start || blessed $start
+                    : $step_value !~ /$ARRAY_INDEX_RE/o;
 
-            } else {
-                $step_sub->( $start, $step_value );
+                # Steps before the last, in scalar context by assignment; each
+                # result is the next step's start
+                if ( $step_number < $last_step_number ) {
+                    $start = $is_method_call ? $start->$step_value : _step_into_data( $is_dig, $start, $step_value );
+
+                    if ( !defined $start ) {
+                        $stopped = 1;
+                        last;
+                    }
+
+                } else {
+                    @result = _take_last_step( $wantarray, $is_dig, $is_method_call, $start, $step_value );
+                }
             }
 
             1;
@@ -133,7 +121,7 @@ sub _take_step_in_context {
 
         $error = $@;
 
-        $step_lived;
+        $walk_lived;
     };
 
     if ( !$lived ) {
@@ -150,27 +138,44 @@ sub _take_step_in_context {
         die $error;
     }
 
+    return if $stopped;
+
     return $wantarray ? @result : $result[0];
 }
 
-# Dies without a newline, like Perl's own errors, so _take_step_in_context
-# croaks the message from the caller's line, after the function name and step
-sub _step_all_types {
-    my ( $start, $step_value ) = @_;
+# The last step, in the context _dig_generic was called in. Positional
+# parameters, as a hash for named ones would be built on every walk.
+sub _take_last_step {
+    my ( $wantarray, $is_dig, $is_method_call, $start, $step_value ) = @_;
+
+    return _step_into_data( $is_dig, $start, $step_value ) if !$is_method_call;
+
+    return $start->$step_value if $wantarray;
+
+    return scalar $start->$step_value if defined $wantarray;
+
+    $start->$step_value;
+
+    return;
+}
+
+# A step that reads a hash or an array: in dig_m, an integer step on any
+# start; in dig, a step on an unblessed reference. Dies without a newline,
+# like Perl's own errors, so _dig_generic croaks the message from the
+# caller's line, after the function name and step.
+sub _step_into_data {
+    my ( $is_dig, $start, $step_value ) = @_;
+
+    return $start->[$step_value] if !$is_dig;
 
     my $ref = ref $start;
-
-    # Non-reference is a class name to Perl, so can call methods too
-    if ( !$ref || blessed $start ) {
-        return $start->$step_value;
-    }
 
     if ( $ref eq 'HASH' ) {
         return $start->{$step_value};
     }
 
     if ( $ref eq 'ARRAY' ) {
-        if ( !_is_array_index($step_value) ) {
+        if ( $step_value !~ /$ARRAY_INDEX_RE/o ) {
             die 'not an array index, and the value is an unblessed ARRAY reference';
         }
 
@@ -178,24 +183,6 @@ sub _step_all_types {
     }
 
     die "can't dig into an unblessed $ref reference";
-}
-
-sub _step_methods_and_arrays_only {
-    my ( $start, $step_value ) = @_;
-
-    if ( _is_array_index($step_value) ) {
-        return $start->[$step_value];
-    }
-
-    return $start->$step_value;
-}
-
-sub _is_array_index {
-    my ($step_value) = @_;
-
-    my $is_array_index = $step_value =~ /\A-?[0-9]+\z/;
-
-    return $is_array_index;
 }
 
 1;
