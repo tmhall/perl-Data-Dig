@@ -9,6 +9,8 @@ Revision history for Data-Dig
       (#70)
     - Mark the configuration static in META, and give the repository its
       web page and type, so MetaCPAN links to GitHub's page (#71)
+    - Add xt/benchmark.t, which checks how long dig and dig_m take against
+      the guarded chain (#74)
 
 0.026  2026-12-15
     [Changed]
