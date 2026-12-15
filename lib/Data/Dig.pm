@@ -23,6 +23,11 @@ use Carp qw(confess croak);
 use Exporter::Tiny 1.000000 ();
 use Scalar::Util qw(blessed);
 
+# An array index: an integer, which may be negative. Matched with /o, which
+# compiles it once, so it's as fast as the pattern written out; without /o,
+# matching a qr object costs more on each match than calling a sub.
+my $ARRAY_INDEX_RE = qr/\A-?[0-9]+\z/;
+
 # Exporter::Tiny takes an unknown tag, such as a misspelled :all, as an
 # option for a subclass, and imports nothing: die instead. Its own tags pass.
 sub _exporter_expand_tag {    ## no critic (Subroutines::ProhibitUnusedPrivateSubroutines) called by Exporter::Tiny
@@ -94,7 +99,7 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
                 my $is_method_call
                     = $is_dig
                     ? !ref $start || blessed $start
-                    : !_is_array_index($step_value);
+                    : $step_value !~ /$ARRAY_INDEX_RE/o;
 
                 # Steps before the last, in scalar context by assignment; each
                 # result is the next step's start
@@ -170,7 +175,7 @@ sub _step_into_data {
     }
 
     if ( $ref eq 'ARRAY' ) {
-        if ( !_is_array_index($step_value) ) {
+        if ( $step_value !~ /$ARRAY_INDEX_RE/o ) {
             die 'not an array index, and the value is an unblessed ARRAY reference';
         }
 
@@ -178,14 +183,6 @@ sub _step_into_data {
     }
 
     die "can't dig into an unblessed $ref reference";
-}
-
-sub _is_array_index {
-    my ($step_value) = @_;
-
-    my $is_array_index = $step_value =~ /\A-?[0-9]+\z/;
-
-    return $is_array_index;
 }
 
 1;

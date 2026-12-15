@@ -4,6 +4,8 @@ Revision history for Data-Dig
     [Changed]
     - Clarify the POD: how dig and dig_m differ, what a stop returns, and
       which errors name the step (#66)
+    - Make dig and dig_m about twice as fast, with one eval for the whole
+      walk rather than one per step (#68)
     [Internal]
     - Keep release state, such as the latest version, out of AGENTS.md
       (#70)
