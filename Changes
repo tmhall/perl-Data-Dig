@@ -7,6 +7,8 @@ Revision history for Data-Dig
     [Internal]
     - Keep release state, such as the latest version, out of AGENTS.md
       (#70)
+    - Mark the configuration static in META, and give the repository its
+      web page and type, so MetaCPAN links to GitHub's page (#71)
 
 0.026  2026-12-15
     [Changed]
