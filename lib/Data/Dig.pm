@@ -75,38 +75,19 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
     # Steps before the last, in scalar context by assignment; each result is
     # the next step's start
     for my $step_number ( 1 .. $last_step_number - 1 ) {
-        $start = _take_step_in_context(
-            function_name => $function_name,
-            start         => $start,
-            step_sub      => $step_sub,
-            step_value    => $steps[ $step_number - 1 ],
-            step_number   => $step_number,
-        );
+        $start = _take_step_in_context( $function_name, $step_sub, $start, $steps[ $step_number - 1 ], $step_number );
 
         return if !defined $start;
     }
 
-    return _take_step_in_context(
-        function_name => $function_name,
-        start         => $start,
-        step_sub      => $step_sub,
-        step_value    => $steps[-1],
-        step_number   => $last_step_number,
-    );
+    return _take_step_in_context( $function_name, $step_sub, $start, $steps[-1], $last_step_number );
 }
 
 # One step, in the caller's context. Perl's own errors from the step itself
 # are croaked from the caller's line, naming the step; the rest pass untouched.
+# Positional parameters, as a hash for named ones would be built every step.
 sub _take_step_in_context {
-    my %args = @_;
-
-    my $function_name = delete $args{function_name};
-    my $start         = delete $args{start};
-    my $step_sub      = delete $args{step_sub};
-    my $step_value    = delete $args{step_value};
-    my $step_number   = delete $args{step_number};
-
-    confess "Unrecognized parameters: @{[ keys %args ]}" if keys %args;
+    my ( $function_name, $step_sub, $start, $step_value, $step_number ) = @_;
 
     my $wantarray = wantarray;
     my @result;
