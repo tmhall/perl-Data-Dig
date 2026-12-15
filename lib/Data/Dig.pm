@@ -48,7 +48,8 @@ sub dig_m {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_generic
 }
 
 # Entered by goto from dig and dig_m, in the caller's context, which the last
-# step inherits
+# step inherits. Perl's own errors from a step itself are croaked from the
+# caller's line, naming the step; the rest pass untouched.
 sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or dig_m added
     my $function_name = shift;
     my $step_sub      = shift;
@@ -72,41 +73,35 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
     return        if !defined $start;
     return $start if !$last_step_number;
 
-    # Steps before the last, in scalar context by assignment; each result is
-    # the next step's start
-    for my $step_number ( 1 .. $last_step_number - 1 ) {
-        $start = _take_step_in_context( $function_name, $step_sub, $start, $steps[ $step_number - 1 ], $step_number );
-
-        return if !defined $start;
-    }
-
-    return _take_step_in_context( $function_name, $step_sub, $start, $steps[-1], $last_step_number );
-}
-
-# One step, in the caller's context. Perl's own errors from the step itself
-# are croaked from the caller's line, naming the step; the rest pass untouched.
-# Positional parameters, as a hash for named ones would be built every step.
-sub _take_step_in_context {
-    my ( $function_name, $step_sub, $start, $step_value, $step_number ) = @_;
-
     my $wantarray = wantarray;
-    my @result;
-    my $error;
 
-    # The caller's $@ is restored as the block ends; rethrown only after,
-    # since before 5.14 a die while $@ is localized can lose the error
+    # Set as the walk goes, for the error message and the return
+    my ( $step_number, $step_value, $stopped, @result, $error );
+
+    # One eval for the whole walk. The caller's $@ is restored as the block
+    # ends; rethrown only after, since before 5.14 a die while $@ is localized
+    # can lose the error
     my $lived = do {
         local $@ = '';
 
-        my $step_lived = eval {
-            if ($wantarray) {
-                @result = $step_sub->( $start, $step_value );
+        my $walk_lived = eval {
+            for my $this_step_number ( 1 .. $last_step_number ) {
+                $step_number = $this_step_number;
+                $step_value  = $steps[ $step_number - 1 ];
 
-            } elsif ( defined $wantarray ) {
-                $result[0] = $step_sub->( $start, $step_value );
+                # Steps before the last, in scalar context by assignment; each
+                # result is the next step's start
+                if ( $step_number < $last_step_number ) {
+                    $start = $step_sub->( $start, $step_value );
 
-            } else {
-                $step_sub->( $start, $step_value );
+                    if ( !defined $start ) {
+                        $stopped = 1;
+                        last;
+                    }
+
+                } else {
+                    @result = _take_last_step( $wantarray, $step_sub, $start, $step_value );
+                }
             }
 
             1;
@@ -114,7 +109,7 @@ sub _take_step_in_context {
 
         $error = $@;
 
-        $step_lived;
+        $walk_lived;
     };
 
     if ( !$lived ) {
@@ -131,11 +126,27 @@ sub _take_step_in_context {
         die $error;
     }
 
+    return if $stopped;
+
     return $wantarray ? @result : $result[0];
 }
 
-# Dies without a newline, like Perl's own errors, so _take_step_in_context
-# croaks the message from the caller's line, after the function name and step
+# The last step, in the context _dig_generic was called in. Positional
+# parameters, as a hash for named ones would be built on every walk.
+sub _take_last_step {
+    my ( $wantarray, $step_sub, $start, $step_value ) = @_;
+
+    return $step_sub->( $start, $step_value ) if $wantarray;
+
+    return scalar $step_sub->( $start, $step_value ) if defined $wantarray;
+
+    $step_sub->( $start, $step_value );
+
+    return;
+}
+
+# Dies without a newline, like Perl's own errors, so _dig_generic croaks
+# the message from the caller's line, after the function name and step
 sub _step_all_types {
     my ( $start, $step_value ) = @_;
 
