@@ -316,8 +316,8 @@ key.
 =head2 Stopping
 
 A walk that meets C<undef> stops and returns nothing: an empty list in list
-context and C<undef> in scalar context. It meets one as an C<undef> start, or
-as the result of any step before the last.
+context and C<undef> in scalar context. That C<undef> is either the start, or
+the result of any step before the last.
 
 An C<undef> from the last step isn't a stop: it is that step's result, and is
 returned as it is, so a call in list context gets C<(undef)>, not an empty
@@ -348,8 +348,8 @@ Each step runs as a plain call, with no C<can> check first, so C<AUTOLOAD>
 methods work, and whatever the plain chain would throw, these throw too.
 
 An error from the step itself, such as a missing method or the wrong kind of
-reference, is rethrown with L<Carp/croak> from the caller's line, naming the
-function, the step's number, counting from 1, and the step:
+reference, is rethrown from the caller's line, naming the function, the step's
+number, counting from 1, and the step:
 
     dig: step 2, 'address': Can't locate object method "address" via package "My::Customer" at order.pl line 12.
 
