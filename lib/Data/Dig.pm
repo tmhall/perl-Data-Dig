@@ -220,11 +220,11 @@ Data::Dig - walk a chain of methods, hash keys and array indexes, stopping at th
 
 =head1 DESCRIPTION
 
-Data::Dig provides two functions, C<dig> and C<dig_m>, that walk from a value
-through a list of steps, each a method call, a hash key or an array index, and
-return the last step's result. Each step does what plain Perl would, such as
-C<$order-E<gt>customer-E<gt>address>, except that the walk stops and returns
-nothing when it meets C<undef> on the way, rather than dying.
+Data::Dig provides two functions, C<dig> and C<dig_m>, that walk from a starting
+value through a list of steps, each a method call, a hash key or an array
+index, and return the last step's result. Each step does what plain Perl
+would, such as C<$order-E<gt>customer-E<gt>address>, except that the walk stops
+and returns nothing when it meets C<undef> on the way, rather than dying.
 
 They replace the guarded chain,
 C<$order && $order-E<gt>customer && $order-E<gt>customer-E<gt>address>, which
@@ -232,20 +232,21 @@ calls each method again for every step after it; C<dig> and C<dig_m> call each
 once. Unlike the guarded chain, only C<undef> stops the walk, even at the
 start; see L</Stopping>.
 
-C<dig> decides each step from the value it is taken on, and C<dig_m> from the
-step alone. Both need no new syntax, and work on Perl 5.8.1 and later.
+C<dig> decides each step by the object, hash or array it is taken on, and
+C<dig_m> by the step alone. Both need no new syntax, and work on Perl 5.8.1
+and later.
 
 =head1 FUNCTIONS
 
 C<dig> and C<dig_m> each take a starting value, C<$start>, and a list of steps,
-C<@steps>. The first step is taken on C<$start>, and each step after it on the
-result of the step before. The list may be empty, and it may come from data,
+C<@steps>. C<$start> is the first step's start, and each step's result is the
+start of the step after it. The list may be empty, and it may come from data,
 as in C<dig( $obj, @$steps )>.
 
 The two differ in how they tell whether a step is a method call, a hash key
-or an array index. C<dig> goes by the value the step is taken on: an object
-gets a method call, a hash a key and an array an index. C<dig_m> goes by the
-step alone: an integer is an array index, and any other step is a method call.
+or an array index. C<dig> goes by the step's start: an object gets a method
+call, a hash a key and an array an index. C<dig_m> goes by the step alone: an
+integer is an array index, and any other step is a method call.
 
 Either one also works as a method once imported into a class, since the
 invocant is then C<$start>: C<$obj-E<gt>dig(qw(a b c))>.
@@ -264,21 +265,20 @@ such as renaming C<dig> if it clashes with a sub of your own:
 Returns the last step's result, or nothing if C<$start> or the result of any
 step before the last is C<undef>; see L</Stopping>.
 
-Whether a step is a method call, a key or an index depends on the value it is
-taken on, C<$value>: C<$start> for the first step, and the result of the step
-before for the rest.
+Whether a step is a method call, a key or an index depends on its start:
+C<$start> for the first step, and the result of the step before for the rest.
 
 =over 4
 
 =item * A blessed object, or a string, which Perl takes as a class name: the
-step is a method call, C<$value-E<gt>$step>. A blessed hash is never read by
+step is a method call, C<$start-E<gt>$step>. A blessed hash is never read by
 key.
 
-=item * An unblessed HASH reference: the step is a key, C<$value-E<gt>{$step}>,
+=item * An unblessed HASH reference: the step is a key, C<$start-E<gt>{$step}>,
 even when it looks like an integer. Walking never autovivifies.
 
 =item * An unblessed ARRAY reference: the step must be an integer, which may be
-negative, and is an index, C<$value-E<gt>[$step]>. Any other step croaks, where
+negative, and is an index, C<$start-E<gt>[$step]>. Any other step croaks, where
 Perl would quietly read index 0.
 
 =back
@@ -291,16 +291,16 @@ Returns the last step's result, or nothing if C<$start> or the result of any
 step before the last is C<undef>; see L</Stopping>.
 
 Whether a step is an index or a method call depends on the step alone, not on
-the value it is taken on, C<$value>, which is C<$start> for the first step and
-the result of the step before for the rest.
+its start: C<$start> for the first step, and the result of the step before for
+the rest.
 
 =over 4
 
 =item * An integer step, which may be negative, such as C<0> or C<-1>, is
-always an array index, C<$value-E<gt>[$step]>. This works on array
+always an array index, C<$start-E<gt>[$step]>. This works on array
 references, array-based objects and objects that overload C<@{}>.
 
-=item * Any other step is always a method call, C<$value-E<gt>$step>.
+=item * Any other step is always a method call, C<$start-E<gt>$step>.
 
 =back
 
@@ -342,10 +342,10 @@ a stop would shift every pair after it, force scalar context with C<scalar>:
 
 =head2 Exceptions
 
-C<dig> and C<dig_m> take each step as plain Perl, C<$value-E<gt>$step>,
-C<$value-E<gt>{$step}> or C<$value-E<gt>[$step]>, with no C<can> check first,
-so C<AUTOLOAD> methods work, and whatever that code would throw, they throw
-too.
+C<dig> and C<dig_m> take each step on its start as plain Perl,
+C<$start-E<gt>$step>, C<$start-E<gt>{$step}> or C<$start-E<gt>[$step]>, with no
+C<can> check first, so C<AUTOLOAD> methods work, and whatever that code would
+throw, they throw too.
 
 An error from the step itself, such as a missing method or the wrong kind of
 reference, is rethrown from the caller's line, naming the function, the step's
