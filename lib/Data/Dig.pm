@@ -242,10 +242,10 @@ C<@steps>. The first step is taken on C<$start>, and each step after it on the
 result of the step before. The list may be empty, and it may come from data,
 as in C<dig( $obj, @$steps )>.
 
-The two differ in what decides each step. In C<dig> the value the step is
-taken on does, so one step may be a method call on an object and the next a
-key on a hash. In C<dig_m> the step alone does: an integer is an array index,
-and any other step is a method call.
+The two differ in how they tell whether a step is a method call, a hash key
+or an array index. C<dig> goes by the value the step is taken on: an object
+gets a method call, a hash a key and an array an index. C<dig_m> goes by the
+step alone: an integer is an array index, and any other step is a method call.
 
 Either one also works as a method once imported into a class, since the
 invocant is then C<$start>: C<$obj-E<gt>dig(qw(a b c))>.
@@ -264,8 +264,9 @@ such as renaming C<dig> if it clashes with a sub of your own:
 Returns the last step's result, or nothing if C<$start> or the result of any
 step before the last is C<undef>; see L</Stopping>.
 
-The value each step is taken on, C<$value>, decides what the step does:
-C<$start> for the first step, and the result of the step before for the rest.
+Whether a step is a method call, a key or an index depends on the value it is
+taken on, C<$value>: C<$start> for the first step, and the result of the step
+before for the rest.
 
 =over 4
 
@@ -289,9 +290,9 @@ Perl would quietly read index 0.
 Returns the last step's result, or nothing if C<$start> or the result of any
 step before the last is C<undef>; see L</Stopping>.
 
-The step alone decides what it does, whatever the value it is taken on,
-C<$value>, holds: C<$start> for the first step, and the result of the step
-before for the rest.
+Whether a step is an index or a method call depends on the step alone, not on
+the value it is taken on, C<$value>, which is C<$start> for the first step and
+the result of the step before for the rest.
 
 =over 4
 
