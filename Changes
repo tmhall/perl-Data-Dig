@@ -4,6 +4,9 @@ Revision history for Data-Dig
     [Changed]
     - Clarify the POD: how dig and dig_m differ, what a stop returns, and
       which errors name the step (#66)
+    [Internal]
+    - Test on blead, built from git, once a week, and open a found-by-blead
+      issue when the tests fail there (#69)
 
 0.026  2026-12-15
     [Changed]

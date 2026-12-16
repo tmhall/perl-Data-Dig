@@ -1,0 +1,104 @@
+name: blead
+
+# Once a week, the tests on blead, Perl's development branch, built from git,
+# as the CPAN smokers run it, so a change in blead shows up here before a
+# smoker reports it (#53).  It doesn't run on pull requests, so blead breaking
+# for reasons that aren't ours never blocks a merge.
+#
+# A test failure opens an issue labeled found-by-blead, or comments on the one
+# still open.  The daily CPAN sweep files found-by-sweep issues for failures
+# in released versions on CPAN Testers; this run tests main, before release.
+# A blead build that fails isn't ours: the run fails and files nothing.
+
+on:
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  blead:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      HARNESS_OPTIONS: j4
+    steps:
+      - uses: actions/checkout@v7
+
+      # -Dusedevel allows a development version; -Uversiononly installs perl
+      # and prove under their plain names.  No manual pages, and no make test:
+      # blead's own tests aren't ours to run.
+      - name: Build blead
+        run: |
+          git clone --quiet --depth 1 --branch blead \
+              https://github.com/Perl/perl5.git "$RUNNER_TEMP/perl5"
+          cd "$RUNNER_TEMP/perl5"
+          echo "BLEAD_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          ./Configure -des -Dusedevel -Uversiononly \
+              -Dprefix="$RUNNER_TEMP/blead" -Dman1dir=none -Dman3dir=none \
+              > "$RUNNER_TEMP/configure.log"
+          make -j4 > "$RUNNER_TEMP/make.log"
+          make install > "$RUNNER_TEMP/install.log"
+          echo "$RUNNER_TEMP/blead/bin" >> "$GITHUB_PATH"
+
+      - name: Show the Perl
+        run: |
+          which perl
+          perl -v
+          echo "BLEAD_VERSION=$(perl -e 'print $^V')" >> "$GITHUB_ENV"
+
+      # Ubuntu's cpanm, run by blead's perl, installs into blead
+      - name: Install the prerequisites from Makefile.PL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cpanminus
+          perl "$(command -v cpanm)" --notest --installdeps .
+
+      # As in tests.yml: a passing run writes nothing to stderr.  The output
+      # is kept for the issue.
+      - name: Run the tests
+        id: tests
+        run: |
+          status=0
+          prove -lr t > "$RUNNER_TEMP/prove.txt" 2> "$RUNNER_TEMP/stderr.txt" || status=$?
+          cat "$RUNNER_TEMP/prove.txt"
+          cat "$RUNNER_TEMP/stderr.txt" >&2
+          if [ "$status" -ne 0 ]; then
+              exit "$status"
+          fi
+          if [ -s "$RUNNER_TEMP/stderr.txt" ]; then
+              echo "::error::the tests passed but wrote to stderr"
+              exit 1
+          fi
+
+      - name: Open or update the found-by-blead issue
+        if: failure() && steps.tests.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          today=$(date -u +%Y-%m-%d)
+          {
+              echo "Found by the weekly blead run, $today: $RUN_URL"
+              echo
+              echo "Perl $BLEAD_VERSION, blead at Perl/perl5@$BLEAD_COMMIT."
+              echo
+              echo '```'
+              tail -n 40 "$RUNNER_TEMP/stderr.txt"
+              echo '---'
+              tail -n 20 "$RUNNER_TEMP/prove.txt"
+              echo '```'
+          } > "$RUNNER_TEMP/body.md"
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --label found-by-blead \
+              --state open --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+              gh issue comment "$open" --repo "$GITHUB_REPOSITORY" \
+                  --body-file "$RUNNER_TEMP/body.md"
+          else
+              gh issue create --repo "$GITHUB_REPOSITORY" --label found-by-blead \
+                  --title "Tests fail on blead ($BLEAD_VERSION)" \
+                  --body-file "$RUNNER_TEMP/body.md"
+          fi
