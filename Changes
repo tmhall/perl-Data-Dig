@@ -1,6 +1,9 @@
 Revision history for Data-Dig
 
 0.028  Not Released
+    [Added]
+    - Add Data::Dig::Alternatives, which compares dig with the ?->
+      operator and Try::Chain (#88)
     [Changed]
     - Open the POD's DESCRIPTION with what dig and dig_m do, and make each
       section read on its own, for a reader who follows a link to it (#85)

@@ -361,10 +361,9 @@ exception object, is rethrown untouched.
 If you know Ruby's C<dig>, L<Data::Dig::FromRuby> lists where this one
 differs, and why.
 
-L<Syntax::Infix::OptionalChain> adds a C<?-E<gt>> operator for Perl 5.38 and
-later.
-
-L<Try::Chain> has one code-ref method per kind of step, and a block form.
+L<Data::Dig::Alternatives> compares C<dig> with the C<?-E<gt>> operator of
+L<Syntax::Infix::OptionalChain> and with L<Try::Chain>, and says when to use
+each.
 
 =head1 SUPPORT
 
