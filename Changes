@@ -1,6 +1,6 @@
 Revision history for Data-Dig
 
-0.027  Not Released
+0.027  2026-12-16
     [Changed]
     - Clarify the POD: how dig and dig_m differ, what a stop returns, and
       which errors name the step (#66)
