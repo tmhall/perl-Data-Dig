@@ -1,9 +1,8 @@
 # AGENTS.md
 
 Data::Dig: `dig` and `dig_m` walk a chain of methods, hash keys and array
-indexes, stopping at the first `undef`. Released on CPAN as `Data-Dig`, so far
-as the trial 0.025_01; the repository is `tmhall/perl-Data-Dig`, private until
-the first stable release (#59). The code is `lib/Data/Dig.pm`;
+indexes, stopping at the first `undef`. Released on CPAN as `Data-Dig`; the
+repository is `tmhall/perl-Data-Dig`. The code is `lib/Data/Dig.pm`;
 `lib/Data/Dig/FromRuby.pod` says where `dig` differs from Ruby's and why.
 
 ## Tests and lint
@@ -29,7 +28,8 @@ also runs `make distcheck` and `make disttest`.
 - **Perl 5.8.1 and up.** No `//`, `say` or `use parent`; `@ISA` is set in a
   `BEGIN` block. `local $@` and a `die` can lose the error before 5.14, so a
   step's error is rethrown only after the block that localizes `$@` ends.
-  `Makefile.PL` keeps META at meta-spec 1.4 for old MakeMaker; keep it.
+  `Makefile.PL` gives MakeMaker before 6.68 meta-spec 1.4, since meta-spec 2
+  drops every prerequisite from its MYMETA; keep it.
 - **`dig` and `dig_m` `goto &_dig_generic`**, so the last step runs in the
   caller's context. Keep it a `goto`.
 - **Perl's own error messages vary by version.** Tests take the expected
@@ -42,9 +42,10 @@ also runs `make distcheck` and `make disttest`.
 - **`xt/self-audit.t`** requires `use strict`, `use warnings` and a
   `tests => N` plan (no `done_testing`) in every test file, fails a test that
   calls a `Data::Dig::_` sub, and keeps `t/lib` helpers under `Local::`.
-- **`Changes`**: since the trial, each pull request adds lines under the one
-  `Not Released` entry, whose version is `$VERSION`, under a category heading.
-  `xt/changes.t` checks both.
+- **`Changes`**: each pull request adds lines under the one `Not Released`
+  entry, whose version is `$VERSION`, under a category heading. The first
+  pull request after a release bumps `$VERSION` and opens that entry.
+  `xt/changes.t` checks the version and the headings.
 - **`MANIFEST` is kept by hand.** A new file goes in `MANIFEST` or
   `MANIFEST.SKIP`, or the `distcheck` step fails.
 - **`docs/`** is the research on Ruby's `dig` (#4) and doesn't ship.
