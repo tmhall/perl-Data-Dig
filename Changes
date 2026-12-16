@@ -13,6 +13,8 @@ Revision history for Data-Dig
       web page and type, so MetaCPAN links to GitHub's page (#71)
     - Add xt/benchmark.t, which checks how long dig and dig_m take against
       the guarded chain (#74)
+    - Test on blead, built from git, once a week, and open a found-by-blead
+      issue when the tests fail there (#69)
 
 0.026  2026-12-15
     [Changed]
