@@ -1,6 +1,6 @@
 Revision history for Data-Dig
 
-0.028  Not Released
+0.028  2026-12-17
     [Added]
     - Add Data::Dig::Alternatives, which compares dig with the ?->
       operator and Try::Chain (#88)
