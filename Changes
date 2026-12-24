@@ -1,5 +1,10 @@
 Revision history for Data-Dig
 
+0.029  Not Released
+    [Added]
+    - Add a security policy, SECURITY.md, which says how to report a
+      vulnerability privately, and link to it from the POD (#102)
+
 0.028  2026-12-17
     [Added]
     - Add Data::Dig::Alternatives, which compares dig with the ?->
