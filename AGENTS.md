@@ -15,8 +15,10 @@ tools/critic-check
 ```
 
 CI runs all four, and also checks that the branch and each commit name an
-issue (`issue-<n>-<name>`, `Issue #<n> ...`). `xt` needs Test::CodeAudit and
-CPAN::Changes. The lint versions are pinned: install them with
+issue (`issue-<n>-<name>`, `Issue #<n> ...`), and that no such issue has
+shipped in an earlier release: more work on one that has goes in a new issue.
+`xt` needs Test::CodeAudit and CPAN::Changes. The lint versions are pinned:
+install them with
 `cpanm Perl::Tidy@$(tools/tidy-check --version) $(tools/critic-check --pins)`.
 CI tests every stable Perl from 5.8 to the latest on each push. `xt` runs on
 the latest only, with `AUTHOR_TESTING=1`, which makes a missing module fail
