@@ -3,7 +3,7 @@ package Data::Dig;
 use strict;
 use warnings;
 
-our $VERSION = '0.028';
+our $VERSION = '0.029';
 
 BEGIN {
     ## no critic (ClassHierarchies::ProhibitExplicitISA Variables::RequireLocalizedPunctuationVars)
@@ -367,7 +367,7 @@ each.
 
 =head1 SUPPORT
 
-Report bugs at L<https://github.com/tmhall/perl-Data-Dig/issues>.
+Report bugs at L<https://github.com/tmhall/perl-Data-Dig/issues>.  Report security vulnerabilities as L<https://github.com/tmhall/perl-Data-Dig/security/policy> says.
 
 =head1 SOURCE
 
