@@ -5,7 +5,7 @@ use warnings;
 # exceptions. 30-walk-dig.t and 30-walk-dig_m.t each run this script with
 # their function's name, so both meet every case here
 
-use Test::More tests => 9;
+use Test::More tests => 10;
 
 use FindBin ();
 
@@ -354,6 +354,44 @@ subtest "$function_name(...) when a step throws" => sub {
     );
 
     is( $function->( $order, 'nothing' ), undef, 'a method that returns nothing gives undef in scalar context' );
+};
+
+subtest "$function_name(...) when a method croaks or carps" => sub {
+    plan tests => 3;
+
+    my $order = Local::Fixture::Record->new;
+
+    # Carp reports the line in Data::Dig that called the method. Taken for
+    # Perl's own error, it names the step; older Carp ends without a period,
+    # so isn't, and names Data::Dig's line
+    my $in_data_dig      = qr{ [ ] at [ ] \S.* Data/Dig[.]pm [ ] line [ ] \d+ }x;
+    my $reworded         = "$function_name: step 1, 'fail_with_croak': croaked in a method at ${\__FILE__} line";
+    my $blaming_data_dig = qr{ croaked [ ] in [ ] a [ ] method $in_data_dig }x;
+
+    my $line       = __LINE__ + 1;
+    my $last_error = eval { $function->( $order, 'fail_with_croak' ); 1 } ? 'lived' : $@;
+    like(
+        $last_error,
+        qr{ \A (?: \Q$reworded $line.\E | $blaming_data_dig ) \n \z }x,
+        q{the last step's croak is reworded, or blames Data::Dig}
+    );
+
+    $line = __LINE__ + 1;
+    my $earlier_error = eval { $function->( $order, qw(fail_with_croak city) ); 1 } ? 'lived' : $@;
+    like(
+        $earlier_error,
+        qr{ \A (?: \Q$reworded $line.\E | $blaming_data_dig ) \n \z }x,
+        q{an earlier step's croak is reworded, or blames Data::Dig}
+    );
+
+    my @warnings;
+
+    {
+        local $SIG{__WARN__} = sub { push @warnings, @_ };
+        $function->( $order, 'warn_with_carp' );
+    }
+
+    like( join( '', @warnings ), qr{ \A carped[ ]in[ ]a[ ]method $in_data_dig \.? \n \z }x, q{a carp blames Data::Dig} );
 };
 
 subtest "\$object->$function_name(...)" => sub {
