@@ -1,5 +1,9 @@
 Revision history for Data-Dig
 
+0.030  Not Released
+    [Internal]
+    - Let the walk's errors number its steps from other than 1 (#109)
+
 0.029  2026-12-27
     [Added]
     - SECURITY.md says how to report a vulnerability privately (#102)

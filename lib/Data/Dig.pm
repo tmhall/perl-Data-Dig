@@ -3,7 +3,7 @@ package Data::Dig;
 use strict;
 use warnings;
 
-our $VERSION = '0.029';
+our $VERSION = '0.030';
 
 BEGIN {
     ## no critic (ClassHierarchies::ProhibitExplicitISA Variables::RequireLocalizedPunctuationVars)
@@ -47,45 +47,51 @@ sub _exporter_expand_tag {    ## no critic (Subroutines::ProhibitUnusedPrivateSu
 }
 
 sub dig {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_generic
-    unshift @_, 'dig';
+    unshift @_, 'dig', 1;
     goto &_dig_generic;
 }
 
 sub dig_m {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_generic
-    unshift @_, 'dig_m';
+    unshift @_, 'dig_m', 1;
     goto &_dig_generic;
 }
 
+# Digs through the steps it is given. first_step_number is the first one's number
+# in the caller's call, which errors count from: 1, unless the steps before it
+# are already taken.
 # Entered by goto from dig and dig_m, in the caller's context, which the last
 # step inherits. Perl's own errors from a step itself are croaked from the
 # caller's line, naming the step; the rest pass untouched.
 sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or dig_m added
-    my $function_name = shift;
+    my $function_name     = shift;
+    my $first_step_number = shift;
 
     my ( $start, @steps ) = @_;
 
-    my $last_step_number = @steps;
+    my $last_step_number    = $first_step_number + $#steps;
+    my $checked_step_number = $first_step_number - 1;
 
-    for my $step_number ( 1 .. $last_step_number ) {
-        my $step_value = $steps[ $step_number - 1 ];
+    for my $step_value (@steps) {
+        $checked_step_number++;
 
         if ( !defined $step_value ) {
-            croak "$function_name: step $step_number is undef";
+            croak "$function_name: step $checked_step_number is undef";
         }
 
         if ( ref $step_value ) {
-            croak "$function_name: step $step_number is a reference, not a method name, hash key or array index";
+            croak "$function_name: step $checked_step_number is a reference, not a method name, hash key or array index";
         }
     }
 
     return        if !defined $start;
-    return $start if !$last_step_number;
+    return $start if !@steps;
 
     my $is_dig    = $function_name eq 'dig';
     my $wantarray = wantarray;
 
     # Set as the walk goes, for the error message and the return
-    my ( $step_number, $step_value, $stopped, @result, $error );
+    my ( $step_value, $stopped, @result, $error );
+    my $step_number = $first_step_number - 1;
 
     # One eval for the whole walk. The caller's $@ is restored as the block
     # ends; rethrown only after, since before 5.14 a die while $@ is localized
@@ -94,9 +100,9 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
         local $@ = '';
 
         my $walk_lived = eval {
-            for my $this_step_number ( 1 .. $last_step_number ) {
-                $step_number = $this_step_number;
-                $step_value  = $steps[ $step_number - 1 ];
+            for my $this_step_value (@steps) {
+                $step_number++;
+                $step_value = $this_step_value;
 
                 # In dig the start decides, in dig_m the step; a non-reference
                 # is a class name to Perl, so can call methods too
