@@ -3,6 +3,9 @@ Revision history for Data-Dig
 0.029  Not Released
     [Added]
     - SECURITY.md says how to report a vulnerability privately (#102)
+    [Fixed]
+    - dig and dig_m rethrow an error croaked by a method untouched, from the
+      caller's line (#108)
 
 0.028  2026-12-17
     [Added]
