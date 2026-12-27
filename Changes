@@ -1,6 +1,10 @@
 Revision history for Data-Dig
 
 0.030  Not Released
+    [Added]
+    - dig and dig_m use the faster walk in Data::Dig::XS, a separate
+      distribution, when it is installed; Data::Dig->backend says which is
+      in use, and PERL_DATA_DIG_BACKEND forces one (#109)
     [Internal]
     - Let the walk's errors number its steps from other than 1 (#109)
 
