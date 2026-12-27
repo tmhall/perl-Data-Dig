@@ -46,22 +46,23 @@ sub _exporter_expand_tag {    ## no critic (Subroutines::ProhibitUnusedPrivateSu
     return $class->SUPER::_exporter_expand_tag( $name, @rest );
 }
 
-sub dig {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_from
+sub dig {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_generic
     unshift @_, 'dig', 1;
-    goto &_dig_from;
+    goto &_dig_generic;
 }
 
-sub dig_m {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_from
+sub dig_m {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_generic
     unshift @_, 'dig_m', 1;
-    goto &_dig_from;
+    goto &_dig_generic;
 }
 
-# The walk from step first_step_number on: 1, or later when the steps before it
-# are already taken, so errors count from the start of the caller's call.
+# Digs through the steps it is given. first_step_number is the first one's number
+# in the caller's call, which errors count from: 1, unless the steps before it
+# are already taken.
 # Entered by goto from dig and dig_m, in the caller's context, which the last
 # step inherits. Perl's own errors from a step itself are croaked from the
 # caller's line, naming the step; the rest pass untouched.
-sub _dig_from {    ## no critic (RequireArgUnpacking) shifts off what dig or dig_m added
+sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or dig_m added
     my $function_name     = shift;
     my $first_step_number = shift;
 
@@ -152,7 +153,7 @@ sub _dig_from {    ## no critic (RequireArgUnpacking) shifts off what dig or dig
     return $wantarray ? @result : $result[0];
 }
 
-# The last step, in the context _dig_from was called in. Positional
+# The last step, in the context _dig_generic was called in. Positional
 # parameters, as a hash for named ones would be built on every walk.
 sub _take_last_step {
     my ( $wantarray, $is_dig, $is_method_call, $start, $step_value ) = @_;
@@ -170,7 +171,7 @@ sub _take_last_step {
 
 # A step that reads a hash or an array: in dig_m, an integer step on any
 # start; in dig, a step on an unblessed reference. Dies without a newline,
-# like Perl's own errors, so _dig_from croaks the message from the
+# like Perl's own errors, so _dig_generic croaks the message from the
 # caller's line, after the function name and step.
 sub _step_into_data {
     my ( $is_dig, $start, $step_value ) = @_;

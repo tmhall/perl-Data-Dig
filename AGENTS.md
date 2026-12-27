@@ -32,7 +32,7 @@ also runs `make distcheck` and `make disttest`.
   step's error is rethrown only after the block that localizes `$@` ends.
   `Makefile.PL` gives MakeMaker before 6.68 meta-spec 1.4, since meta-spec 2
   drops every prerequisite from its MYMETA; keep it.
-- **`dig` and `dig_m` `goto &_dig_from`**, so the last step runs in the
+- **`dig` and `dig_m` `goto &_dig_generic`**, so the last step runs in the
   caller's context. Keep it a `goto`.
 - **Perl's own error messages vary by version.** Tests take the expected
   message from the running Perl, by doing the same thing in an `eval`, rather
