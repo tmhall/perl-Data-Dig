@@ -57,8 +57,10 @@ sub dig_m {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_generic
 }
 
 # Digs through the steps it is given. first_step_number is the first one's number
-# in the caller's call, which errors count from: 1, unless the steps before it
-# are already taken.
+# in the caller's call, which errors count from: 1, unless Data::Dig::XS took the
+# steps before it and handed over the rest. A change to the parameters, or to
+# what they mean, needs a new _HANDOVER_VERSION.
+#
 # Entered by goto from dig and dig_m, in the caller's context, which the last
 # step inherits. Perl's own errors from a step itself are croaked from the
 # caller's line, naming the step; the rest pass untouched.
@@ -195,6 +197,84 @@ sub _step_into_data {
     die "can't dig into an unblessed $ref reference";
 }
 
+# Data::Dig::XS is used only if it gives the same number
+sub _HANDOVER_VERSION {
+    return 1;
+}
+
+# Which walk dig and dig_m are: XS, Data::Dig::XS's, or PP, the one above
+sub _choose_backend {
+    my $forced_backend = $ENV{PERL_DATA_DIG_BACKEND};
+
+    my $backend;
+
+    if ( !defined $forced_backend ) {
+        $backend = defined _load_xs_error() ? 'PP' : 'XS';
+
+    } elsif ( $forced_backend eq 'PP' ) {
+        $backend = 'PP';
+
+    } elsif ( $forced_backend eq 'XS' ) {
+        my $error = _load_xs_error();
+
+        if ( defined $error ) {
+            die "PERL_DATA_DIG_BACKEND is XS, but $error";
+        }
+
+        $backend = 'XS';
+
+    } else {
+        die "PERL_DATA_DIG_BACKEND is '$forced_backend', not PP or XS\n";
+    }
+
+    return $backend;
+}
+
+# Loads Data::Dig::XS, and returns why it can't be used, or undef if it can
+sub _load_xs_error {
+    my $xs_handover_version;
+
+    # The caller's $@ and __DIE__ handler don't see a failure
+    my $error = do {
+        local $@ = '';
+        local $SIG{__DIE__};    ## no critic (RequireInitializationForLocalVars) undef is no handler
+
+        my $loaded = eval {
+            require Data::Dig::XS;
+            $xs_handover_version = Data::Dig::XS->handover_version;
+            1;
+        };
+
+        $loaded ? undef : "Data::Dig::XS can't be loaded: $@";
+    };
+
+    my $handover_version = _HANDOVER_VERSION();
+
+    if ( !defined $error && $xs_handover_version != $handover_version ) {
+        $error
+            = "Data::Dig::XS doesn't work with Data::Dig $VERSION: "
+            . "its handover version is $xs_handover_version, not $handover_version\n";
+    }
+
+    return $error;
+}
+
+# Runs as this file loads, so before anything can import dig or dig_m
+{
+    my $backend = _choose_backend();
+
+    if ( $backend eq 'XS' ) {
+        no warnings 'redefine';
+
+        *dig   = \&Data::Dig::XS::dig;
+        *dig_m = \&Data::Dig::XS::dig_m;
+    }
+
+    sub backend {
+        return $backend;
+    }
+}
+
 1;
 
 __END__
@@ -318,6 +398,15 @@ This makes C<dig_m> the stricter of the two, for walking objects, such as ORM
 rows, where meeting a plain hash is a mistake: it croaks rather than reading a
 key.
 
+=head1 METHODS
+
+=head2 backend
+
+    my $backend = Data::Dig->backend;
+
+Returns C<XS> if C<dig> and C<dig_m> are the ones in Data::Dig::XS, or C<PP> if
+they are Data::Dig's own, in pure Perl. See L</FASTER WALKS WITH DATA::DIG::XS>.
+
 =head1 BEHAVIOR SHARED BY BOTH
 
 =head2 Stopping
@@ -365,6 +454,46 @@ number, counting from 1, and the step:
 
 An error from inside the code a step runs, such as a C<die> in a method, or an
 exception object, is rethrown untouched.
+
+=head1 FASTER WALKS WITH DATA::DIG::XS
+
+Data::Dig is pure Perl. When Data::Dig::XS, a separate distribution that needs
+a C compiler, is also installed, C<dig> and C<dig_m> are its faster versions,
+with no change to the code that calls them.
+
+If Data::Dig::XS doesn't load, or doesn't work with this version of Data::Dig,
+C<dig> and C<dig_m> are Data::Dig's own. To see why, set
+C<PERL_DATA_DIG_BACKEND> to C<XS>; see L</ENVIRONMENT>.
+
+Both versions return the same results and throw the same errors. They differ
+only in what a method that a step calls can see or do:
+
+=over 4
+
+=item * With Data::Dig::XS, C<caller> in the method gives the package that
+called C<dig> or C<dig_m>. Without it, C<caller> gives C<Data::Dig>.
+
+=item * With Data::Dig::XS, a C<last> or C<next> in the method, for a loop
+outside C<dig> or C<dig_m>, dies with C<Label not found>. Without it, the
+C<last> or C<next> works, with Perl's "Exiting" warnings.
+
+=item * With Data::Dig::XS, an object that a method creates for the next step
+may not be destroyed until the statement that called C<dig> or C<dig_m> ends.
+Without it, the object is destroyed before they return.
+
+=back
+
+=head1 ENVIRONMENT
+
+=over 4
+
+=item C<PERL_DATA_DIG_BACKEND>
+
+Choose which C<dig> and C<dig_m> to use, as Data::Dig loads: C<PP> for
+Data::Dig's own, or C<XS> for the ones in Data::Dig::XS, which dies if they
+can't be used. See L</FASTER WALKS WITH DATA::DIG::XS>.
+
+=back
 
 =head1 SEE ALSO
 

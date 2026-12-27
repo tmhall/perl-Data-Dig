@@ -34,6 +34,10 @@ also runs `make distcheck` and `make disttest`.
   drops every prerequisite from its MYMETA; keep it.
 - **`dig` and `dig_m` `goto &_dig_generic`**, so the last step runs in the
   caller's context. Keep it a `goto`.
+- **Data::Dig::XS**, in `tmhall/perl-Data-Dig-XS`, replaces `dig` and `dig_m`
+  when it is installed, and hands the steps it doesn't take to `_dig_generic`. A
+  change to `_dig_generic`'s parameters or their meaning needs a new
+  `_HANDOVER_VERSION`, in both. Tests use `Local::StandInXS` in its place.
 - **Perl's own error messages vary by version.** Tests take the expected
   message from the running Perl, by doing the same thing in an `eval`, rather
   than spelling it out (#53).
