@@ -404,8 +404,9 @@ key.
 
     my $backend = Data::Dig->backend;
 
-Returns C<XS> if C<dig> and C<dig_m> are the ones in Data::Dig::XS, or C<PP> if
-they are Data::Dig's own, in pure Perl. See L</FASTER WALKS WITH DATA::DIG::XS>.
+Returns which C<dig> and C<dig_m> are in use: C<XS> for the faster ones in
+Data::Dig::XS, or C<PP> for Data::Dig's own, in pure Perl. See
+L</FASTER WALKS WITH DATA::DIG::XS>.
 
 =head1 BEHAVIOR SHARED BY BOTH
 
@@ -458,30 +459,15 @@ exception object, is rethrown untouched.
 =head1 FASTER WALKS WITH DATA::DIG::XS
 
 Data::Dig is pure Perl. When Data::Dig::XS, a separate distribution that needs
-a C compiler, is also installed, C<dig> and C<dig_m> are its faster versions,
-with no change to the code that calls them.
+a C compiler, is also installed, C<dig> and C<dig_m> are its versions, several
+times faster, with no change to the code that calls them.
 
 If Data::Dig::XS doesn't load, or doesn't work with this version of Data::Dig,
 C<dig> and C<dig_m> are Data::Dig's own. To see why, set
 C<PERL_DATA_DIG_BACKEND> to C<XS>; see L</ENVIRONMENT>.
 
-Both versions return the same results and throw the same errors. They differ
-only in what a method that a step calls can see or do:
-
-=over 4
-
-=item * With Data::Dig::XS, C<caller> in the method gives the package that
-called C<dig> or C<dig_m>. Without it, C<caller> gives C<Data::Dig>.
-
-=item * With Data::Dig::XS, a C<last> or C<next> in the method, for a loop
-outside C<dig> or C<dig_m>, dies with C<Label not found>. Without it, the
-C<last> or C<next> works, with Perl's "Exiting" warnings.
-
-=item * With Data::Dig::XS, an object that a method creates for the next step
-may not be destroyed until the statement that called C<dig> or C<dig_m> ends.
-Without it, the object is destroyed before they return.
-
-=back
+Both versions return the same results. L<Data::Dig::XS/CAVEATS> lists the few
+ways they differ.
 
 =head1 ENVIRONMENT
 
@@ -489,9 +475,10 @@ Without it, the object is destroyed before they return.
 
 =item C<PERL_DATA_DIG_BACKEND>
 
-Choose which C<dig> and C<dig_m> to use, as Data::Dig loads: C<PP> for
-Data::Dig's own, or C<XS> for the ones in Data::Dig::XS, which dies if they
-can't be used. See L</FASTER WALKS WITH DATA::DIG::XS>.
+Choose which C<dig> and C<dig_m> to use: C<PP> for Data::Dig's own, or C<XS>
+for the ones in Data::Dig::XS. With C<XS>, C<use Data::Dig> dies if they can't
+be used, and says why. The variable is read once, as Data::Dig loads. See
+L</FASTER WALKS WITH DATA::DIG::XS>.
 
 =back
 
