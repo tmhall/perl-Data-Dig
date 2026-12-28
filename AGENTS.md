@@ -54,8 +54,12 @@ also runs `make distcheck` and `make disttest`.
   `xt/changes.t` checks the version and the headings.
 - **`MANIFEST` is kept by hand.** A new file goes in `MANIFEST` or
   `MANIFEST.SKIP`, or the `distcheck` step fails.
-- **`docs/`** is the research on Ruby's `dig` (#4) and doesn't ship.
-  `docs/ruby-dig-cases.pl` runs the cases against `lib/` in this checkout.
+- **`docs/`** doesn't ship. Its `README.md` introduces each file, so a new file
+  gets a line there. `use-cases.md` says what `dig` and `dig_m` are for.
+  `edge-cases.md` lists each unusual case, why it does what it does, and the
+  test that covers it: a change to one, or a test for one, updates its row. The
+  rest is the research on Ruby's `dig` (#4); `ruby-dig-cases.pl` runs its cases
+  against `lib/` in this checkout.
 - **`README.md`** repeats the POD's description and SYNOPSIS by hand; change
   them together.
 
