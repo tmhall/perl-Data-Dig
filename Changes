@@ -1,5 +1,9 @@
 Revision history for Data-Dig
 
+0.031  Not Released
+    [Changed]
+    - Shorten a POD heading to FASTER WALKS WITH XS (#127)
+
 0.030  2026-12-28
     [Added]
     - dig and dig_m are several times faster when Data::Dig::XS, a separate
