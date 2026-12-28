@@ -105,12 +105,17 @@ subtest 'use Data::Dig throws' => sub {
             expected_exception => qr/\A PERL_DATA_DIG_BACKEND [ ] is [ ] 'xs', [ ] not [ ] PP [ ] or [ ] XS \n/x,
             why                => 'the case matters',
         },
-        {   data_dig_xs        => 'installed',
+    );
+
+    # On Windows, setting a variable to an empty string unsets it
+    if ( $^O ne 'MSWin32' ) {    ## no critic (ProhibitPunctuationVars) $^O is the usual way to name the platform
+        push @cases, {           #
+            data_dig_xs        => 'installed',
             forced_backend     => '',
             expected_exception => qr/\A PERL_DATA_DIG_BACKEND [ ] is [ ] '', [ ] not [ ] PP [ ] or [ ] XS \n/x,
             why                => 'empty is not unset',
-        },
-    );
+        };
+    }
 
     plan tests => scalar @cases;
 
