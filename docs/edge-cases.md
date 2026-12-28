@@ -71,7 +71,7 @@ In the examples, `$order` is an object, and `$list` is `[ 10, 20, 30 ]`.
 | A2 | An index past the end | Stops, or gives `undef` on the last step | As a missing key | 10, 20 |
 | A3 | A negative index past the start, as in `dig( $list, -4 )` | The same | The same | None |
 | A4 | `'01'`, `'-0'` | Read as 1 and 0 | They are integers | None |
-| A5 | `'+1'`, `' 1'`, `"1\n"`, `'1.0'`, `'1e1'`, `''` | Die | They aren't integers as written. The number `1.0` is, as Perl writes it `1` | None |
+| A5 | `'+1'`, `' 1'`, `'1 '`, `"1\n"`, `'1.0'`, `'1e0'`, `'0x1'`, `''` | Die | They aren't integers as written, though Perl would read an element for each. The number `1.0` is, as Perl writes it `1` | 10, 20 |
 | A6 | `1.5` | Dies: `not an array index` in `dig`; a missing method in `dig_m` | Perl would quietly read index 1 | 20; `dig_m`: None |
 | A7 | A word, as in `dig( $list, 'first' )` | Dies the same way | Perl would quietly read index 0 | 20, 10 |
 | A8 | An index too large for Perl's integers, as in `dig( $list, '99999999999999999999' )` | Whatever `$list->[$index]` gives: it can wrap around to a real element, here `30` | It is an index, so it goes to Perl as it is, and a tied array may answer for any index ([#133](https://github.com/tmhall/perl-Data-Dig/issues/133)) | None needed: it is Perl's own, and varies by version |
@@ -97,7 +97,7 @@ In the examples, `$order` is an object, and `$list` is `[ 10, 20, 30 ]`.
 | M6 | It calls a method that is missing, inside itself | Rethrown untouched, naming the method's own line | Only the step's own error gets the step's number | None |
 | M7 | It doesn't exist | Dies: `step 1, 'nope': Can't locate object method`, from the caller's line | It is a bug, not a missing value | 30 |
 | M8 | It is handled by `AUTOLOAD` | Called | Nothing checks `can` first ([#1](https://github.com/tmhall/perl-Data-Dig/issues/1)) | 30 |
-| M9 | The object has its own `dig` method | Not used, except for a step named `dig` | Handing over the walk would hand over its rules ([#40](https://github.com/tmhall/perl-Data-Dig/issues/40)) | None |
+| M9 | The object has its own `dig` method | Not used, except for a step named `dig` | Handing over the walk would hand over its rules ([#40](https://github.com/tmhall/perl-Data-Dig/issues/40)) | 30 |
 | M10 | It calls `dig` itself | Works | The walks share nothing | None |
 | M11 | It asks `caller` who called it | `Data::Dig`. With XS, the package that called `dig` | A limit of pure Perl; in the POD's CAVEATS | None |
 | M12 | It dies, and there is a `$SIG{__DIE__}` handler | The handler runs twice. With XS, once | Pure Perl catches the error and throws it again; in the POD's CAVEATS | None |
