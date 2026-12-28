@@ -331,7 +331,8 @@ and later.
 C<dig> and C<dig_m> each take a starting value, C<$start>, and a list of steps,
 C<@steps>. C<$start> is the first step's start, and each step's result is the
 start of the step after it. The list may be empty, and it may come from data,
-as in C<dig( $obj, @$steps )>; see L</Steps from untrusted input>.
+as in C<dig( $obj, @$steps )>. A step on an object can call any of its methods,
+so don't take steps from a user unchecked.
 
 The two differ in how they tell whether a step is a method call, a hash key
 or an array index. C<dig> goes by the step's start: an object gets a method
@@ -488,13 +489,6 @@ Data::Dig loads.
 =back
 
 =head1 CAVEATS
-
-=head2 Steps from untrusted input
-
-In C<dig> and C<dig_m>, a step taken on an object calls whatever method it
-names, not only an accessor. If a user can choose the steps, C<customer.delete>
-works as well as C<customer.name>, so check them against a list of the ones you
-allow.
 
 =head2 Methods called in pure Perl
 
