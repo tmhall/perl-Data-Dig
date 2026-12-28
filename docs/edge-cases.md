@@ -5,7 +5,7 @@ Each unusual case, what happens, and why, so that anyone can check that it is wh
 - **Both functions do the same** unless a row says otherwise, and so do pure Perl and Data::Dig::XS.
 - **"Stops"** means that the walk ends there and returns nothing: `()` in list context, `undef` in scalar context.
 - **Dies** messages are cut short. Perl's own wording varies by version.
-- **Test** names the file in `t/` that covers the case. `30` is `30-walk.pl`, which runs for both functions, `10` is `10-dig_m.t`, `20` is `20-dig.t` and `40` is `40-callers-eval-error.t`. **None** means that nothing would fail if the behavior changed.
+- **Test** names the file in `t/` that covers the case. `30` is `30-walk.pl`, which runs for both functions, `10` is `10-dig_m.t`, `20` is `20-dig.t` and `40` is `40-callers-eval-error.t`. **None** means that nothing would fail if the behavior changed. Those cases, and the ones tested only in part, were looked at in [#136](https://github.com/tmhall/perl-Data-Dig/issues/136) and don't need a test: most are Perl's own behavior, a limit that the POD describes, or unlikely to come up.
 
 Each case has a number: its section's letter, then its place, such as A4 for the fourth under Arrays. A number is permanent: a new case goes at the end of its section, and a removed one leaves a gap.
 
@@ -22,10 +22,6 @@ In the examples, `$order` is an object, and `$list` is `[ 10, 20, 30 ]`.
 | V | [Values that aren't a hash, an array or an object](#values-that-arent-a-hash-an-array-or-an-object) | Strings, numbers and other references |
 | M | [What a method does](#what-a-method-does) | Context, errors, `last`, `AUTOLOAD`, `caller` |
 | C | [The caller's side](#the-callers-side) | How `dig` is called, and `$@` |
-
-## To settle
-
-- **The rows with a test missing**, marked None or "only", need one, or a decision that they don't: [#136](https://github.com/tmhall/perl-Data-Dig/issues/136).
 
 ## Stopping
 
