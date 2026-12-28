@@ -331,7 +331,7 @@ and later.
 C<dig> and C<dig_m> each take a starting value, C<$start>, and a list of steps,
 C<@steps>. C<$start> is the first step's start, and each step's result is the
 start of the step after it. The list may be empty, and it may come from data,
-as in C<dig( $obj, @$steps )>.
+as in C<dig( $obj, @$steps )>; see L</Steps from untrusted input>.
 
 The two differ in how they tell whether a step is a method call, a hash key
 or an array index. C<dig> goes by the step's start: an object gets a method
@@ -454,7 +454,8 @@ number, counting from 1, and the step:
     dig: step 2, 'address': Can't locate object method "address" via package "My::Customer" at order.pl line 12.
 
 An error from inside the code a step runs, such as a C<die> in a method, or an
-exception object, is rethrown untouched.
+exception object, is rethrown untouched. In pure Perl, though, an error from a
+method written in C is rethrown as one from the step itself.
 
 =head1 FASTER WALKS WITH XS
 
@@ -483,6 +484,31 @@ L</FASTER WALKS WITH XS>.
 When the variable is explicitly set to C<XS>, C<use Data::Dig> dies if
 Data::Dig::XS can't be used, and says why. The variable is read once, as
 Data::Dig loads.
+
+=back
+
+=head1 CAVEATS
+
+=head2 Steps from untrusted input
+
+Whoever chooses the steps given to C<dig> or C<dig_m> can call any sub that is
+loaded, since a step that is a method call may be a full name, such as
+C<Some::Module::function>. Plain data, such as decoded JSON, is no protection: a
+step taken on a string is a method call too. Before using steps from untrusted
+input, check them against a list of the ones you allow.
+
+=head2 Methods called in pure Perl
+
+These apply to the C<dig> and C<dig_m> in pure Perl, and to the steps that
+Data::Dig::XS leaves to them; see L<Data::Dig::XS/CAVEATS>.
+
+=over 4
+
+=item * In a method that a step calls, C<caller> gives C<Data::Dig>, not the
+package that called C<dig> or C<dig_m>. A method that checks C<caller> to keep
+itself private dies, even when its own class calls C<dig>.
+
+=item * When a step dies, a C<$SIG{__DIE__}> handler runs twice.
 
 =back
 

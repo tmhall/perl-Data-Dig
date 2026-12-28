@@ -2,6 +2,9 @@ Revision history for Data-Dig
 
 0.031  Not Released
     [Changed]
+    - The POD warns that steps from untrusted input can call any loaded sub
+      (#129)
+    - The POD says what differs for methods called in pure Perl (#129)
     - Shorten a POD heading to FASTER WALKS WITH XS (#127)
 
 0.030  2026-12-28
