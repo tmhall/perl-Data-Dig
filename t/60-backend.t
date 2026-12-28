@@ -84,6 +84,8 @@ subtest 'use Data::Dig throws' => sub {
     my $forced      = 'PERL_DATA_DIG_BACKEND is XS, but';
     my $cannot_load = "$forced Data::Dig::XS can't be loaded:";
 
+    my $is_windows = $^O eq 'MSWin32';    ## no critic (ProhibitPunctuationVars) $^O is the usual way to name the platform
+
     my @cases = (
         {   data_dig_xs        => 'missing',
             forced_backend     => 'XS',
@@ -109,6 +111,7 @@ subtest 'use Data::Dig throws' => sub {
             forced_backend     => '',
             expected_exception => qr/\A PERL_DATA_DIG_BACKEND [ ] is [ ] '', [ ] not [ ] PP [ ] or [ ] XS \n/x,
             why                => 'empty is not unset',
+            skip_reason        => $is_windows ? 'on Windows, setting a variable to an empty string unsets it' : undef,
         },
     );
 
@@ -119,17 +122,23 @@ subtest 'use Data::Dig throws' => sub {
         my $forced_backend     = delete $case->{forced_backend};
         my $expected_exception = delete $case->{expected_exception};
         my $why                = delete $case->{why};
+        my $skip_reason        = delete $case->{skip_reason};
 
         confess "Unrecognized keys: @{[ keys %$case ]}" if keys %$case;
 
-        my $output = run_perl(
-            data_dig_xs    => $data_dig_xs,
-            forced_backend => $forced_backend,
-            code           => qq{use Data::Dig;\nprint "loaded\\n";\n},
-        );
-
         my $test_name = format_setting( $data_dig_xs, $forced_backend ) . " dies: $why";
-        like( $output, $expected_exception, $test_name );
+
+    SKIP: {
+            skip "$test_name: $skip_reason", 1 if defined $skip_reason;
+
+            my $output = run_perl(
+                data_dig_xs    => $data_dig_xs,
+                forced_backend => $forced_backend,
+                code           => qq{use Data::Dig;\nprint "loaded\\n";\n},
+            );
+
+            like( $output, $expected_exception, $test_name );
+        }
     }
 };
 

@@ -6,6 +6,8 @@ Revision history for Data-Dig
       distribution, when it is installed; Data::Dig->backend says which is
       in use, and PERL_DATA_DIG_BACKEND forces one (#109)
     [Internal]
+    - t/60-backend.t passes on Windows, where an empty environment variable
+      is unset (#116)
     - Let the walk's errors number its steps from other than 1 (#109)
 
 0.029  2026-12-27
