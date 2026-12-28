@@ -57,9 +57,10 @@ also runs `make distcheck` and `make disttest`.
 - **`docs/`** doesn't ship. Its `README.md` introduces each file, so a new file
   gets a line there. `use-cases.md` says what `dig` and `dig_m` are for.
   `edge-cases.md` lists each unusual case, why it does what it does, and the
-  test that covers it: a change to one, or a test for one, updates its row. The
-  rest is the research on Ruby's `dig` (#4); `ruby-dig-cases.pl` runs its cases
-  against `lib/` in this checkout.
+  test that covers it: a change to one, or a test for one, updates its row.
+  Cases in both are numbered for good, so never renumber one. The rest is the
+  research on Ruby's `dig` (#4); `ruby-dig-cases.pl` runs its cases against
+  `lib/` in this checkout.
 - **`README.md`** repeats the POD's description and SYNOPSIS by hand; change
   them together.
 
