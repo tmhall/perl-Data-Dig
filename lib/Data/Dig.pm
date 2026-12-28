@@ -476,8 +476,10 @@ ways they differ.
 =item C<PERL_DATA_DIG_BACKEND>
 
 Choose which C<dig> and C<dig_m> to use: C<PP> for Data::Dig's own, or C<XS>
-for the ones in Data::Dig::XS. With C<XS>, C<use Data::Dig> dies if they can't
-be used, and says why. The variable is read once, as Data::Dig loads. See
+for the ones in Data::Dig::XS. By default, they are the ones in Data::Dig::XS if
+they can be used, and Data::Dig's own if not. When the variable is explicitly set
+to C<XS>, C<use Data::Dig> dies if Data::Dig::XS can't be used, and says why. The
+variable is read once, as Data::Dig loads. See
 L</FASTER WALKS WITH DATA::DIG::XS>.
 
 =back
