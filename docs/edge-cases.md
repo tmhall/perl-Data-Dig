@@ -11,7 +11,6 @@ In the examples, `$order` is an object, and `$list` is `[ 10, 20, 30 ]`.
 
 ## To settle
 
-- **A huge array index reads a real element.** `dig( $list, '99999999999999999999' )` is `30`, not `undef`: the number wraps around, as in plain Perl. Open in [#133](https://github.com/tmhall/perl-Data-Dig/issues/133).
 - **The rows with a test missing**, marked None or "only", need one, or a decision that they don't: [#136](https://github.com/tmhall/perl-Data-Dig/issues/136).
 
 ## Stopping
@@ -61,7 +60,7 @@ These are checked before the walk, so a bad list fails every time, not only when
 | `'+1'`, `' 1'`, `"1\n"`, `'1.0'`, `'1e1'`, `''` | Die | They aren't integers as written. The number `1.0` is, as Perl writes it `1` | None |
 | `1.5` | Dies: `not an array index` in `dig`; a missing method in `dig_m` | Perl would quietly read index 1 | 20; `dig_m`: None |
 | A word, as in `dig( $list, 'first' )` | Dies the same way | Perl would quietly read index 0 | 20, 10 |
-| An index too large for Perl's integers | Reads a real element | Not settled: [#133](https://github.com/tmhall/perl-Data-Dig/issues/133) | None |
+| An index too large for Perl's integers, as in `dig( $list, '99999999999999999999' )` | Whatever `$list->[$index]` gives: it can wrap around to a real element, here `30` | It is an index, so it goes to Perl as it is, and a tied array may answer for any index ([#133](https://github.com/tmhall/perl-Data-Dig/issues/133)) | None needed: it is Perl's own, and varies by version |
 | An array-based object, or one that overloads `@{}` | `dig_m` reads the index. `dig` calls a method named `1`, and dies | `dig` never looks inside an object | 10; `dig`: None |
 
 ## Values that aren't a hash, an array or an object
