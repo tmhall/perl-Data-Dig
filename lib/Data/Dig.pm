@@ -505,10 +505,13 @@ Data::Dig::XS leaves to them; see L<Data::Dig::XS/CAVEATS>.
 =over 4
 
 =item * In a method that a step calls, C<caller> gives C<Data::Dig>, not the
-package that called C<dig> or C<dig_m>. A method that checks C<caller> to keep
-itself private dies, even when its own class calls C<dig>.
+package that called C<dig> or C<dig_m>. So a step can't call a method that
+guards itself with C<die if caller ne __PACKAGE__>, even when C<dig> is called
+from inside that class.
 
-=item * When a step dies, a C<$SIG{__DIE__}> handler runs twice.
+=item * When a step dies, a C<$SIG{__DIE__}> handler runs twice: C<dig> and
+C<dig_m> catch the error, add the step to it if it came from the step itself,
+and throw it again.
 
 =back
 
