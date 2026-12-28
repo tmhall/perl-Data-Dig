@@ -11,6 +11,18 @@ Each case has a number: its section's letter, then its place, such as A4 for the
 
 In the examples, `$order` is an object, and `$list` is `[ 10, 20, 30 ]`.
 
+## Sections
+
+| | Section | Covers |
+|---|---|---|
+| S | [Stopping](#stopping) | What ends a walk, and what comes back |
+| L | [The list of steps](#the-list-of-steps) | `undef` and reference steps, and a variable inside `qw` |
+| H | [Hashes](#hashes) | Keys, missing keys, tied hashes |
+| A | [Arrays](#arrays) | Negative, out-of-range and malformed indexes |
+| V | [Values that aren't a hash, an array or an object](#values-that-arent-a-hash-an-array-or-an-object) | Strings, numbers and other references |
+| M | [What a method does](#what-a-method-does) | Context, errors, `last`, `AUTOLOAD`, `caller` |
+| C | [The caller's side](#the-callers-side) | How `dig` is called, and `$@` |
+
 ## To settle
 
 - **The rows with a test missing**, marked None or "only", need one, or a decision that they don't: [#136](https://github.com/tmhall/perl-Data-Dig/issues/136).
@@ -29,7 +41,7 @@ In the examples, `$order` is an object, and `$list` is `[ 10, 20, 30 ]`.
 
 ## The list of steps
 
-These are checked before the walk, so a bad list fails every time, not only when the data is complete.
+`undef` and reference steps (L1 to L4) are checked before the walk, so a bad list fails every time, not only when the data is complete.
 
 | | Case | Result | Why | Test |
 |---|---|---|---|---|
