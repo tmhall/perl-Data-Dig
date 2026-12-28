@@ -491,11 +491,10 @@ Data::Dig loads.
 
 =head2 Steps from untrusted input
 
-Whoever chooses the steps given to C<dig> or C<dig_m> can call any sub that is
-loaded, since a step that is a method call may be a full name, such as
-C<Some::Module::function>. Plain data, such as decoded JSON, is no protection: a
-step taken on a string is a method call too. Before using steps from untrusted
-input, check them against a list of the ones you allow.
+In C<dig> and C<dig_m>, a step taken on an object calls whatever method it
+names, not only an accessor. If a user can choose the steps, C<customer.delete>
+works as well as C<customer.name>, so check them against a list of the ones you
+allow.
 
 =head2 Methods called in pure Perl
 
