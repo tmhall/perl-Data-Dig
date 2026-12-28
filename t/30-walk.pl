@@ -397,20 +397,22 @@ subtest "$function_name(...) when a method croaks or carps" => sub {
 
 subtest "$function_name(...) when a method runs last, next or redo, in the caller's loop" => sub {
     # Each pass, then what the call returned if the pass got that far
-    my @left_loop = ('pass 1');
+    my @left_loop   = ('pass 1');
+    my @every_pass  = ( 'pass 1', 'pass 2' );
+    my @redone_pass = ( 'pass 1', 'pass 1', 'Oakland', 'pass 2', 'Oakland' );
 
     my @cases = (
         {   test_name    => 'last in the first step',
             steps        => [qw(leave_loop city)],
-            expected_log => [ 'pass 1', undef, 'pass 2', undef ],
+            expected_log => \@left_loop,
         },
         {   test_name    => 'last in a middle step',
             steps        => [qw(customer leave_loop city)],
-            expected_log => [ 'pass 1', undef, 'pass 2', undef ],
+            expected_log => \@left_loop,
         },
         {   test_name    => 'last in the last step',
             steps        => [qw(customer leave_loop)],
-            expected_log => [ 'pass 1', undef, 'pass 2', undef ],
+            expected_log => \@left_loop,
         },
         {   test_name    => 'last with a label',
             steps        => [qw(leave_labeled_loop city)],
@@ -418,19 +420,19 @@ subtest "$function_name(...) when a method runs last, next or redo, in the calle
         },
         {   test_name    => 'next in the first step',
             steps        => [qw(start_next_pass city)],
-            expected_log => [ 'pass 1', 'Oakland', 'pass 2', 'Oakland' ],
+            expected_log => \@every_pass,
         },
         {   test_name    => 'next in a middle step',
             steps        => [qw(customer start_next_pass city)],
-            expected_log => [ 'pass 1', 'Berkeley', 'pass 2', 'Berkeley' ],
+            expected_log => \@every_pass,
         },
         {   test_name    => 'next in the last step',
             steps        => [qw(customer start_next_pass)],
-            expected_log => [ 'pass 1', undef, 'pass 2', undef ],
+            expected_log => \@every_pass,
         },
-        {   test_name    => 'redo, which calls the method again',
+        {   test_name    => 'redo, which runs pass 1 again',
             steps        => [qw(redo_pass_once city)],
-            expected_log => [ 'pass 1', 'Oakland', 'pass 2', 'Oakland' ],
+            expected_log => \@redone_pass,
         },
     );
 

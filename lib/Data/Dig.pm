@@ -70,7 +70,6 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
 
     my ( $start, @steps ) = @_;
 
-    my $last_step_number    = $first_step_number + $#steps;
     my $checked_step_number = $first_step_number - 1;
 
     for my $step_value (@steps) {
@@ -102,9 +101,11 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
         local $@ = '';
 
         my $walk_lived = eval {
-            for my $this_step_value (@steps) {
+            # Not a for loop: a last, next or redo in a method would act on it,
+            # not on the caller's loop. Perl doesn't count a do block as a loop
+            do {
                 $step_number++;
-                $step_value = $this_step_value;
+                $step_value = shift @steps;
 
                 # In dig the start decides, in dig_m the step; a non-reference
                 # is a class name to Perl, so can call methods too
@@ -115,18 +116,17 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
 
                 # Steps before the last, in scalar context by assignment; each
                 # result is the next step's start
-                if ( $step_number < $last_step_number ) {
+                if (@steps) {
                     $start = $is_method_call ? $start->$step_value : _step_into_data( $is_dig, $start, $step_value );
 
                     if ( !defined $start ) {
                         $stopped = 1;
-                        last;
                     }
 
                 } else {
                     @result = _take_last_step( $wantarray, $is_dig, $is_method_call, $start, $step_value );
                 }
-            }
+            } while ( @steps && !$stopped );    ## no critic (ProhibitPostfixControls) see above
 
             1;
         };

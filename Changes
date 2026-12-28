@@ -5,6 +5,9 @@ Revision history for Data-Dig
     - dig and dig_m use the faster walk in Data::Dig::XS, a separate
       distribution, when it is installed; Data::Dig->backend says which is
       in use, and PERL_DATA_DIG_BACKEND forces one (#109)
+    [Fixed]
+    - dig and dig_m let a method's last, next or redo act on the caller's
+      loop, as in a direct call (#120)
     [Internal]
     - t/60-backend.t passes on Windows, where an empty environment variable
       is unset (#116)
