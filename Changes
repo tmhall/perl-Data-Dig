@@ -4,6 +4,7 @@ Revision history for Data-Dig
     [Changed]
     - The POD warns that steps from untrusted input can call any method (#129)
     - The POD says what differs for methods called in pure Perl (#129)
+    - The POD has a shorter SYNOPSIS and clearer examples (#131)
     - Shorten a POD heading to FASTER WALKS WITH XS (#127)
 
 0.030  2026-12-28
