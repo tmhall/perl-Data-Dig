@@ -9,6 +9,8 @@ Revision history for Data-Dig
     - t/60-backend.t passes on Windows, where an empty environment variable
       is unset (#116)
     - Let the walk's errors number its steps from other than 1 (#109)
+    - Shorten the POD on Data::Dig::XS, and leave how its walk differs to its
+      own POD (#118)
 
 0.029  2026-12-27
     [Added]
