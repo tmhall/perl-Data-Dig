@@ -3,7 +3,7 @@ package Data::Dig;
 use strict;
 use warnings;
 
-our $VERSION = '0.030';
+our $VERSION = '0.031';
 
 BEGIN {
     ## no critic (ClassHierarchies::ProhibitExplicitISA Variables::RequireLocalizedPunctuationVars)
@@ -406,7 +406,7 @@ key.
 
 Returns which C<dig> and C<dig_m> are in use: C<XS> for the faster ones in
 Data::Dig::XS, or C<PP> for Data::Dig's own, in pure Perl. See
-L</FASTER WALKS WITH DATA::DIG::XS>.
+L</FASTER WALKS WITH XS>.
 
 =head1 BEHAVIOR SHARED BY BOTH
 
@@ -456,7 +456,7 @@ number, counting from 1, and the step:
 An error from inside the code a step runs, such as a C<die> in a method, or an
 exception object, is rethrown untouched.
 
-=head1 FASTER WALKS WITH DATA::DIG::XS
+=head1 FASTER WALKS WITH XS
 
 Data::Dig is pure Perl. When Data::Dig::XS, a separate distribution that needs
 a C compiler, is also installed, C<dig> and C<dig_m> are its versions, several
@@ -478,7 +478,7 @@ ways they differ.
 Choose which C<dig> and C<dig_m> to use: C<PP> for Data::Dig's own, or C<XS>
 for the ones in Data::Dig::XS. By default, they are the ones in Data::Dig::XS if
 they can be used, and Data::Dig's own if not. See
-L</FASTER WALKS WITH DATA::DIG::XS>.
+L</FASTER WALKS WITH XS>.
 
 When the variable is explicitly set to C<XS>, C<use Data::Dig> dies if
 Data::Dig::XS can't be used, and says why. The variable is read once, as
