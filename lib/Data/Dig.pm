@@ -344,13 +344,13 @@ the step before. What a step is taken on decides what it does:
 
 =over 4
 
-=item * A blessed object, or a string, which Perl takes as a class name: the
-step is a method call. A blessed hash is never read by key.
+=item * A B<blessed object>, or a B<string>, which Perl takes as a class name:
+the step is a method call. A blessed hash is never read by key.
 
-=item * An unblessed hash reference: the step is a key, even when it looks like
-an integer.
+=item * An unblessed B<hash> reference: the step is a key, even when it looks
+like an integer.
 
-=item * An unblessed array reference: the step is an index, which may be
+=item * An unblessed B<array> reference: the step is an index, which may be
 negative. A step that isn't an integer croaks.
 
 =back
@@ -368,10 +368,10 @@ The step alone decides what it does, not what it is taken on:
 
 =over 4
 
-=item * An integer, which may be negative: the step is an index. It works on
+=item * An B<integer>, which may be negative: the step is an index. It works on
 array references, array-based objects and objects that overload C<@{}>.
 
-=item * Anything else: the step is a method call.
+=item * B<Anything else>: the step is a method call.
 
 =back
 
