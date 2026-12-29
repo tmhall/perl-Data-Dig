@@ -336,27 +336,25 @@ L<Exporter::Tiny>'s C<-as>:
 
     my $result = dig( $start, @steps );
 
-Returns the last step's result, or nothing if C<$start> or the result of any
-step before the last is C<undef>; see L</Stopping>.
+Returns the last step's result, or nothing if the walk meets C<undef> before
+the last step; see L</Stopping>.
 
-Whether a step is a method call, a key or an index depends on its start:
-C<$start> for the first step, and the result of the step before for the rest.
+The first step is taken on C<$start>, and each step after it on the result of
+the step before. What a step is taken on decides what it does:
 
 =over 4
 
 =item * A blessed object, or a string, which Perl takes as a class name: the
-step is a method call, C<$start-E<gt>$step>. A blessed hash is never read by
-key.
+step is a method call. A blessed hash is never read by key.
 
-=item * An unblessed HASH reference: the step is a key, C<$start-E<gt>{$step}>,
-even when it looks like an integer.
+=item * An unblessed hash reference: the step is a key, even when it looks like
+an integer.
 
-=item * An unblessed ARRAY reference: the step is an index,
-C<$start-E<gt>[$step]>, and must be an integer, which may be negative.
+=item * An unblessed array reference: the step is an index, which may be
+negative. A step that isn't an integer croaks.
 
 =back
 
-A step on an array that isn't an integer croaks, where Perl would read index 0.
 Walking never autovivifies.
 
 =head2 dig_m
