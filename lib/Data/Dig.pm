@@ -452,13 +452,11 @@ Both versions return the same results. L</CAVEATS> says where they differ.
 =item C<PERL_DATA_DIG_BACKEND>
 
 Choose which version of C<dig> and C<dig_m> to use: C<PP> for the pure-Perl
-version, or C<XS> for the XS version, from Data::Dig::XS. By default, Data::Dig
-uses the XS version if it can, and the pure-Perl version if not. See
-L</FASTER WALKS WITH XS>.
+version, or C<XS> for L<Data::Dig::XS>. By default, Data::Dig uses the XS version
+if it can.
 
-When the variable is explicitly set to C<XS>, C<use Data::Dig> dies if
-Data::Dig::XS can't be used, and says why. The variable is read once, as
-Data::Dig loads.
+When this is set to C<XS>, C<use Data::Dig> dies if Data::Dig::XS can't be used,
+and says why. The variable is read once, as Data::Dig loads.
 
 =back
 
