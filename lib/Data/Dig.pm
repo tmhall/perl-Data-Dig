@@ -401,8 +401,8 @@ key.
 
     my $backend = Data::Dig->backend;
 
-Returns which C<dig> and C<dig_m> are in use: C<XS> for the faster ones in
-Data::Dig::XS, or C<PP> for Data::Dig's own, in pure Perl. See
+Returns which version of C<dig> and C<dig_m> is in use: C<XS> for the XS
+version, from Data::Dig::XS, or C<PP> for the pure-Perl version. See
 L</FASTER WALKS WITH XS>.
 
 =head1 BEHAVIOR SHARED BY BOTH
@@ -454,21 +454,23 @@ number, counting from 1, and the step:
     # dig: step 2, 'address': Can't locate object method "address" via package "My::Customer" at order.pl line 12.
 
 An error from inside the code a step runs, such as a C<die> in a method, or an
-exception object, is rethrown untouched. In pure Perl, though, an error from a
-method written in C is rethrown as one from the step itself.
+exception object, is rethrown untouched. However, when a method written in C
+dies, its message is prefixed with the function name and step, as when the step
+itself fails.
 
 =head1 FASTER WALKS WITH XS
 
-Data::Dig is pure Perl. Installing Data::Dig::XS, a separate distribution that
-needs a C compiler, makes C<dig> and C<dig_m> several times faster, with no
+Data::Dig is pure Perl. Installing L<Data::Dig::XS>, a separate distribution
+that needs a C compiler, makes C<dig> and C<dig_m> several times faster, with no
 change to the code that calls them.
 
 If Data::Dig::XS doesn't load, or doesn't work with this version of Data::Dig,
-C<dig> and C<dig_m> are Data::Dig's own. To see why, set
+Data::Dig uses the pure-Perl version of C<dig> and C<dig_m>. To see why, set
 C<PERL_DATA_DIG_BACKEND> to C<XS>; see L</ENVIRONMENT>.
 
-Both versions return the same results. They differ in a few ways, such as what a
-method sees from C<caller>; see L</CAVEATS>.
+The XS version and the pure-Perl version return the same results. They differ in
+a few ways, such as what a method sees from C<caller>; see
+L<Data::Dig::XS/CAVEATS>.
 
 =head1 ENVIRONMENT
 
@@ -476,9 +478,9 @@ method sees from C<caller>; see L</CAVEATS>.
 
 =item C<PERL_DATA_DIG_BACKEND>
 
-Choose which C<dig> and C<dig_m> to use: C<PP> for Data::Dig's own, or C<XS>
-for the ones in Data::Dig::XS. By default, they are the ones in Data::Dig::XS if
-they can be used, and Data::Dig's own if not. See
+Choose which version of C<dig> and C<dig_m> to use: C<PP> for the pure-Perl
+version, or C<XS> for the XS version, from Data::Dig::XS. By default, Data::Dig
+uses the XS version if it can, and the pure-Perl version if not. See
 L</FASTER WALKS WITH XS>.
 
 When the variable is explicitly set to C<XS>, C<use Data::Dig> dies if
@@ -489,21 +491,14 @@ Data::Dig loads.
 
 =head1 CAVEATS
 
-=head2 Methods called in pure Perl
-
-These apply to the C<dig> and C<dig_m> in pure Perl, and to the steps that
-Data::Dig::XS leaves to them; see L<Data::Dig::XS/CAVEATS>.
-
-=over 4
-
-=item * When a step dies, a C<$SIG{__DIE__}> handler runs twice: C<dig> and
-C<dig_m> catch the error, add the step to it if it came from the step itself,
-and throw it again.
-
-=item * In a method that a step calls, C<caller> gives C<Data::Dig>, not the
+In a method called by C<dig> or C<dig_m>, C<caller> gives C<Data::Dig>, not the
 package that called C<dig> or C<dig_m>.
 
-=back
+When a step dies, a C<$SIG{__DIE__}> handler runs twice: C<dig> and C<dig_m>
+trap all errors with an C<eval> and rethrow them.
+
+Some of this differs when L<Data::Dig::XS> is installed; see
+L<Data::Dig::XS/CAVEATS>.
 
 =head1 SEE ALSO
 
