@@ -320,26 +320,17 @@ way, it stops and returns nothing.
 =head1 FUNCTIONS
 
 C<dig> and C<dig_m> each take a starting value, C<$start>, and a list of steps,
-C<@steps>. C<$start> is the first step's start, and each step's result is the
-start of the step after it. The list may be empty, and it may come from data,
-as in C<dig( $obj, @$steps )>. A step on an object can call any of its methods,
-so don't take steps from a user unchecked.
+C<@steps>, which may come from data: C<dig( $obj, @$steps )>. A step on an
+object can call any of its methods, so don't take steps from a user unchecked.
 
-The two differ in how they tell whether a step is a method call, a hash key
-or an array index. C<dig> goes by the step's start: an object gets a method
-call, a hash a key and an array an index. C<dig_m> goes by the step alone: an
-integer is an array index, and any other step is a method call.
-
-Either one also works as a method once imported into a class, since the
-invocant is then C<$start>: C<$obj-E<gt>dig(qw(a b c))>.
+Either one also works as a method once imported into a class:
+C<$obj-E<gt>dig(qw(a b c))>.
 
 Neither function is exported by default. Ask for them by name, or for both
-with C<:all>. Importing is done by L<Exporter::Tiny>, so its options work too,
-such as C<-as>, to rename C<dig> if it clashes with a sub of your own:
+with C<:all>. If a name clashes with a sub of your own, rename it with
+L<Exporter::Tiny>'s C<-as>:
 
     use Data::Dig dig => { -as => 'dig_into' };
-
-    my $city = dig_into( $order, qw(customer address city) );
 
 =head2 dig
 
