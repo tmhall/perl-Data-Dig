@@ -294,8 +294,9 @@ Data::Dig - walk a chain of methods, hash keys and array indexes, stopping at th
     dig( $hashref,  'key' );       # $hashref->{key}
     dig( $arrayref, 0 );           # $arrayref->[0]
 
-    # dig_m decides by the step alone, and never reads a hash key
+    # dig_m decides by the step alone
     dig_m( $object,   'method' );  # $object->method
+    dig_m( $hashref,  'key' );     # $hashref->key, which dies
     dig_m( $arrayref, 0 );         # $arrayref->[0]
 
     # One walk can mix them, and stops at the first undef:
