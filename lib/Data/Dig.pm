@@ -289,12 +289,12 @@ Data::Dig - walk a chain of methods, hash keys and array indexes, stopping at th
 
     my $city = dig( $order, qw(customer address city) ) || 'unknown';
 
-    # dig decides by what the step is taken on
+    # dig decides what a step is by the object, hash or array it is taken on
     dig( $object,   'method' );    # $object->method
     dig( $hashref,  'key' );       # $hashref->{key}
     dig( $arrayref, 0 );           # $arrayref->[0]
 
-    # dig_m decides by the step alone
+    # dig_m only calls methods and reads array indexes
     dig_m( $object,   'method' );  # $object->method
     dig_m( $hashref,  'key' );     # $hashref->key, which dies
     dig_m( $arrayref, 0 );         # $arrayref->[0]
