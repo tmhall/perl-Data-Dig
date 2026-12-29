@@ -378,8 +378,6 @@ array references, array-based objects and objects that overload C<@{}>.
 Use C<dig_m> to walk objects, such as ORM rows, where meeting a plain hash is a
 mistake: it croaks rather than reading a key.
 
-=head1 BEHAVIOR SHARED BY BOTH
-
 =head2 Stopping
 
 When C<dig> or C<dig_m> meets C<undef> before the last step, C<$start> included,
