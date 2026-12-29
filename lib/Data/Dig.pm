@@ -361,26 +361,22 @@ Walking never autovivifies.
 
     my $result = dig_m( $start, @steps );
 
-Returns the last step's result, or nothing if C<$start> or the result of any
-step before the last is C<undef>; see L</Stopping>.
+Returns the last step's result, or nothing if the walk meets C<undef> before
+the last step; see L</Stopping>.
 
-Whether a step is an index or a method call depends on the step alone, not on
-what it is taken on. Below, C<$start> is the starting value for the first step,
-and the result of the step before for the rest.
+The step alone decides what it does, not what it is taken on:
 
 =over 4
 
-=item * An integer, which may be negative: the step is an index,
-C<$start-E<gt>[$step]>. This works on array references, array-based objects and
-objects that overload C<@{}>.
+=item * An integer, which may be negative: the step is an index. It works on
+array references, array-based objects and objects that overload C<@{}>.
 
-=item * Anything else: the step is a method call, C<$start-E<gt>$step>.
+=item * Anything else: the step is a method call.
 
 =back
 
-This makes C<dig_m> the stricter of the two, for walking objects, such as ORM
-rows, where meeting a plain hash is a mistake: it croaks rather than reading a
-key.
+Use C<dig_m> to walk objects, such as ORM rows, where meeting a plain hash is a
+mistake: it croaks rather than reading a key.
 
 =head1 METHODS
 
