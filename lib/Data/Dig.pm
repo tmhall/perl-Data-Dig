@@ -289,6 +289,13 @@ Data::Dig - walk a chain of methods, hash keys and array indexes, stopping at th
 
     my $city = dig( $order, qw(customer address city) ) || 'unknown';
 
+    # instead of
+    # my $city = $order
+    #     && $order->customer
+    #     && $order->customer->address
+    #     && $order->customer->address->city
+    #     || 'unknown';
+
     # dig decides what each step is by the object, hash or array it is taken on
     dig( $object,   'method' );    # $object->method
     dig( $hashref,  'key' );       # $hashref->{key}
@@ -308,17 +315,7 @@ Data::Dig - walk a chain of methods, hash keys and array indexes, stopping at th
 Data::Dig provides two functions, C<dig> and C<dig_m>, that walk from a starting
 value through a list of steps, each a method call, a hash key or an array
 index, and return the last step's result. When the walk meets C<undef> on the
-way, it stops and returns nothing, where plain Perl, such as
-C<$order-E<gt>customer-E<gt>address>, would die, or autovivify a hash or array.
-
-They replace the guarded chain,
-C<$order && $order-E<gt>customer && $order-E<gt>customer-E<gt>address>, which
-calls each method again for every step after it; C<dig> and C<dig_m> call each
-once. The guarded chain also stops at any false value, such as C<0>, but
-C<dig> and C<dig_m> stop only at C<undef>; see L</Stopping>.
-
-C<dig> decides each step by the object, hash or array it is taken on, and
-C<dig_m> by the step alone. Both work on Perl 5.8.1 and later.
+way, it stops and returns nothing.
 
 =head1 FUNCTIONS
 
@@ -503,12 +500,20 @@ L<Data::Dig::XS/CAVEATS>.
 
 =head1 SEE ALSO
 
-If you know Ruby's C<dig>, L<Data::Dig::FromRuby> lists where this one
-differs, and why.
+L<Data::Dig::Alternatives> compares C<dig> with these, and says when to use
+each:
 
-L<Data::Dig::Alternatives> compares C<dig> with the C<?-E<gt>> operator of
-L<Syntax::Infix::OptionalChain> and with L<Try::Chain>, and says when to use
-each.
+=over 4
+
+=item * L<Syntax::Infix::OptionalChain>, which adds a C<?-E<gt>> operator, for
+Perl 5.38 and later.
+
+=item * L<Try::Chain>, which runs the plain chain in a block and breaks at
+C<undef>.
+
+=back
+
+L<Data::Dig::FromRuby> lists where C<dig> differs from Ruby's C<dig>, and why.
 
 =head1 SUPPORT
 
