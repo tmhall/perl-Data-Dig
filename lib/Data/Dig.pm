@@ -378,16 +378,6 @@ array references, array-based objects and objects that overload C<@{}>.
 Use C<dig_m> to walk objects, such as ORM rows, where meeting a plain hash is a
 mistake: it croaks rather than reading a key.
 
-=head1 METHODS
-
-=head2 backend
-
-    my $backend = Data::Dig->backend;
-
-Returns which version of C<dig> and C<dig_m> is in use: C<XS> for the XS
-version, from Data::Dig::XS, or C<PP> for the pure-Perl version. See
-L</FASTER WALKS WITH XS>.
-
 =head1 BEHAVIOR SHARED BY BOTH
 
 =head2 Stopping
@@ -433,6 +423,15 @@ reference, is rethrown from the caller's line, naming the step, counting from 1:
 An error from inside the code a step runs, such as a C<die> in a method, is
 rethrown untouched, exception objects included. However, when a method written
 in C dies, its message is prefixed as above.
+
+=head1 METHODS
+
+=head2 backend
+
+    my $backend = Data::Dig->backend;
+
+Returns which version of C<dig> and C<dig_m> is in use: C<PP> for the pure-Perl
+version, or C<XS> for L<Data::Dig::XS>.
 
 =head1 FASTER WALKS WITH XS
 
