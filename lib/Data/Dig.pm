@@ -437,16 +437,13 @@ in C dies, its message is prefixed as above.
 =head1 FASTER WALKS WITH XS
 
 Data::Dig is pure Perl. Installing L<Data::Dig::XS>, a separate distribution
-that needs a C compiler, makes C<dig> and C<dig_m> several times faster, with no
-change to the code that calls them.
+that needs a C compiler, makes C<dig> and C<dig_m> faster, with no change to the
+code that calls them: about 5 times as fast for a chain of plain accessors.
 
-If Data::Dig::XS doesn't load, or doesn't work with this version of Data::Dig,
-Data::Dig uses the pure-Perl version of C<dig> and C<dig_m>. To see why, set
-C<PERL_DATA_DIG_BACKEND> to C<XS>; see L</ENVIRONMENT>.
+If Data::Dig::XS can't be used, Data::Dig uses the pure-Perl version. To see
+why, set C<PERL_DATA_DIG_BACKEND> to C<XS>; see L</ENVIRONMENT>.
 
-The XS version and the pure-Perl version return the same results. They differ in
-a few ways, such as what a method sees from C<caller>; see
-L<Data::Dig::XS/CAVEATS>.
+Both versions return the same results. L</CAVEATS> says where they differ.
 
 =head1 ENVIRONMENT
 
