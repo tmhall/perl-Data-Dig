@@ -1,6 +1,6 @@
 Revision history for Data-Dig
 
-0.031  Not Released
+0.031  2026-12-29
     [Changed]
     - The POD is clearer, and warns about untrusted steps (#129, #131, #144)
 
