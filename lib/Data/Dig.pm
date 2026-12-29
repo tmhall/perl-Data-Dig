@@ -420,8 +420,7 @@ counting from 1:
     # dig: step 2, 'address': Can't locate object method "address" via package "My::Customer" at order.pl line 12.
 
 An error from inside the code a step runs, such as a C<die> in a method, is
-rethrown untouched, exception objects included. However, when a method written
-in C dies, its message is prefixed as above.
+rethrown untouched, exception objects included.
 
 =head1 METHODS
 
@@ -469,6 +468,9 @@ package that called C<dig> or C<dig_m>.
 
 =item * When a step dies, a C<$SIG{__DIE__}> handler runs twice, since C<dig>
 and C<dig_m> catch every error and rethrow it.
+
+=item * When a method written in C dies, its message is prefixed with the
+function name and step, as when the step itself fails.
 
 =back
 
