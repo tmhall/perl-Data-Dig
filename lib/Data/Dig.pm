@@ -411,7 +411,8 @@ C<dig> and C<dig_m> throw what plain Perl would throw for the same step. They
 don't check C<can> first, so C<AUTOLOAD> methods work.
 
 An error from the step itself, such as a missing method or the wrong kind of
-reference, is rethrown from the caller's line, naming the step, counting from 1:
+reference, is rethrown from the caller's line, naming the step and its number,
+counting from 1:
 
     # My::Customer has no address method
     dig( $order, qw(customer address city) );
@@ -440,7 +441,7 @@ code that calls them: about 5 times as fast for a chain of plain accessors.
 If Data::Dig::XS can't be used, Data::Dig uses the pure-Perl version. To see
 why, set C<PERL_DATA_DIG_BACKEND> to C<XS>; see L</ENVIRONMENT>.
 
-Both versions return the same results. L</CAVEATS> says where they differ.
+Both versions return the same results; L</CAVEATS> covers the other differences.
 
 =head1 ENVIRONMENT
 
