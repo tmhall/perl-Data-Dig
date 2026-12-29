@@ -392,16 +392,13 @@ L</FASTER WALKS WITH XS>.
 
 =head2 Stopping
 
-When C<dig> and C<dig_m> stop, they return nothing: an empty list in list
-context and C<undef> in scalar context. They stop when C<$start>, or the result
-of any step before the last, is C<undef>.
+When C<dig> or C<dig_m> meets C<undef> before the last step, C<$start> included,
+it stops and returns nothing: an empty list in list context and C<undef> in
+scalar context. An C<undef> from the last step is that step's result, so in list
+context it gives C<(undef)>.
 
-An C<undef> from the last step isn't a stop. It is that step's result, so a
-call in list context gets C<(undef)>, not an empty list.
-
-Only C<undef> stops them. C<0> and C<''>, which would stop the guarded chain,
-C<$x && $x-E<gt>a>, don't: the next step is taken on them, and throws, as
-C<$x-E<gt>a> would.
+Only C<undef> stops the walk. C<0> and C<''> don't, unlike with C<&&>: the next
+step is taken on them, and throws.
 
 With no steps, C<$start> is returned, or nothing if it is C<undef>.
 
