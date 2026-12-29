@@ -1,5 +1,9 @@
 Revision history for Data-Dig
 
+0.032  Not Released
+    [Changed]
+    - The POD's SYNOPSIS opens with a clearer example (#148)
+
 0.031  2026-12-29
     [Changed]
     - The POD is clearer, and warns about untrusted steps (#129, #131, #144)

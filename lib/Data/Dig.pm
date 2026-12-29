@@ -3,7 +3,7 @@ package Data::Dig;
 use strict;
 use warnings;
 
-our $VERSION = '0.031';
+our $VERSION = '0.032';
 
 BEGIN {
     ## no critic (ClassHierarchies::ProhibitExplicitISA Variables::RequireLocalizedPunctuationVars)
@@ -287,8 +287,7 @@ Data::Dig - walk a chain of methods, hash keys and array indexes, stopping at th
 
     use Data::Dig qw(dig dig_m);
 
-    # undef, rather than an error, if anything along the way is undef
-    my $city = dig( $order, qw(customer address city) );
+    my $city = dig( $order, qw(customer address city) ) || 'unknown';
 
     # dig decides by what the step is taken on
     dig( $object,   'method' );    # $object->method
@@ -299,7 +298,8 @@ Data::Dig - walk a chain of methods, hash keys and array indexes, stopping at th
     dig_m( $object,   'method' );  # $object->method
     dig_m( $arrayref, 0 );         # $arrayref->[0]
 
-    # One walk can mix them: $order->items->[0]->options->{color}
+    # One walk can mix them, and stops at the first undef:
+    # $order->items->[0]->options->{color}
     my $color = dig( $order, qw(items 0 options color) );
 
 =head1 DESCRIPTION
