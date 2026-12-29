@@ -464,14 +464,19 @@ Data::Dig loads.
 
 =head1 CAVEATS
 
-In a method called by C<dig> or C<dig_m>, C<caller> gives C<Data::Dig>, not the
+With the pure-Perl version:
+
+=over 4
+
+=item * In a method that a step calls, C<caller> gives C<Data::Dig>, not the
 package that called C<dig> or C<dig_m>.
 
-When a step dies, a C<$SIG{__DIE__}> handler runs twice: C<dig> and C<dig_m>
-trap all errors with an C<eval> and rethrow them.
+=item * When a step dies, a C<$SIG{__DIE__}> handler runs twice, since C<dig>
+and C<dig_m> catch every error and rethrow it.
 
-Some of this differs when L<Data::Dig::XS> is installed; see
-L<Data::Dig::XS/CAVEATS>.
+=back
+
+The XS version differs; see L<Data::Dig::XS/CAVEATS>.
 
 =head1 SEE ALSO
 
