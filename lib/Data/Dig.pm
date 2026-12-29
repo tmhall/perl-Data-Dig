@@ -419,24 +419,20 @@ C<scalar>, so a stop gives C<undef> rather than an empty list:
 
 =head2 Exceptions
 
-C<dig> and C<dig_m> throw whatever the plain Perl for a step would throw:
-C<$start-E<gt>$step>, C<$start-E<gt>{$step}> or C<$start-E<gt>[$step]>, where
-C<$start> is what the step is taken on. They don't check C<can> first, so
-C<AUTOLOAD> methods work.
+C<dig> and C<dig_m> throw what plain Perl would throw for the same step. They
+don't check C<can> first, so C<AUTOLOAD> methods work.
 
 An error from the step itself, such as a missing method or the wrong kind of
-reference, is rethrown from the caller's line, naming the function, the step's
-number, counting from 1, and the step:
+reference, is rethrown from the caller's line, naming the step, counting from 1:
 
     # My::Customer has no address method
     dig( $order, qw(customer address city) );
 
     # dig: step 2, 'address': Can't locate object method "address" via package "My::Customer" at order.pl line 12.
 
-An error from inside the code a step runs, such as a C<die> in a method, or an
-exception object, is rethrown untouched. However, when a method written in C
-dies, its message is prefixed with the function name and step, as when the step
-itself fails.
+An error from inside the code a step runs, such as a C<die> in a method, is
+rethrown untouched, exception objects included. However, when a method written
+in C dies, its message is prefixed as above.
 
 =head1 FASTER WALKS WITH XS
 
