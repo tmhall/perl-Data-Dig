@@ -46,8 +46,6 @@ as a method with arguments, and the guarded chain needs no module.
 
 =head1 THE ?-E<gt> OPERATOR
 
-    my $city = $order?->customer?->address?->city;
-
 L<Syntax::Infix::OptionalChain> adds an operator that reads like the plain chain.
 Like C<dig>, it stops only at C<undef>. It differs from C<dig> in these ways:
 
@@ -69,8 +67,6 @@ empty list in list context.
 =back
 
 =head1 TRY::CHAIN
-
-    my $city = try_chain { $order->customer->address->city };
 
 L<Try::Chain> runs the plain chain in a block, and breaks when it meets C<undef>.
 It differs from C<dig> in these ways:
@@ -100,13 +96,8 @@ doesn't catch a missing one:
 
 =head1 THE GUARDED CHAIN
 
-    my $city = $order
-        && $order->customer
-        && $order->customer->address
-        && $order->customer->address->city;
-
-This is plain Perl, so a misspelled method dies, as with C<dig>. It differs from
-C<dig> in these ways:
+The guarded chain is plain Perl, so a misspelled method dies, as with C<dig>. It
+differs from C<dig> in these ways:
 
 =over 4
 
