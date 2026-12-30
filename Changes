@@ -1,7 +1,8 @@
 Revision history for Data-Dig
 
-0.032  Not Released
+1.000  Not Released
     [Changed]
+    - The interface is stable (#140)
     - The POD is shorter, and its SYNOPSIS shows what dig replaces (#152)
     - The POD's SYNOPSIS has clearer examples (#148)
     - Data::Dig::Alternatives says how each tool treats a mistake (#154)
