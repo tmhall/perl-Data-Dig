@@ -130,14 +130,6 @@ return C<undef> when they have nothing to return, rather than C<0> or C<''>.
 
 L<Data::Dig>, L<Data::Dig::FromRuby>
 
-=head1 SUPPORT
-
-Report bugs at L<https://github.com/tmhall/perl-Data-Dig/issues>.  Report security vulnerabilities as L<https://github.com/tmhall/perl-Data-Dig/security/policy> says.
-
-=head1 SOURCE
-
-L<https://github.com/tmhall/perl-Data-Dig>
-
 =head1 AUTHOR
 
 Miller Hall E<lt>tmhall@cpan.orgE<gt>
