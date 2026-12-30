@@ -70,33 +70,33 @@ empty list in list context.
 
 =head1 TRY::CHAIN
 
-L<Try::Chain> runs the plain chain in a block, and breaks when it meets
-C<undef>:
+    my $city = try_chain { $order->customer->address->city };
 
-    my $result = try_chain { $order->customer->address->city };
+L<Try::Chain> runs the plain chain in a block, and breaks when it meets C<undef>.
+It differs from C<dig> in these ways:
 
 =over 4
 
-=item * Any Perl in the block: method arguments, code, anything. C<dig>: method
-names, keys and indexes only.
+=item * It catches a missing method, so a misspelled one returns nothing. C<dig>
+dies, naming the method.
 
-=item * Built on L<Try::Tiny>, with C<catch> and C<finally>.
+=item * It catches the same errors from inside the methods in the chain, which
+hides mistakes there too. C<dig> rethrows them.
 
-=item * Its POD says it ignores errors from C<undef>. It doesn't say what other
-errors do, or what a break returns.
+=item * A step can be any Perl, such as a method with arguments. C<dig> takes
+only method names, hash keys and array indexes.
 
-=item * One helper per kind of step, C<$call_m>, C<$fetch_k> and C<$fetch_i>,
-with C<$call_em>, C<$fetch_ek> and C<$fetch_ei> to break on a missing method,
-key or index.
+=item * The block can autovivify, unless it says C<no autovivification>, from
+L<autovivification>. C<dig> never does.
 
-=item * The block form autovivifies, unless you say C<no autovivification>.
-C<dig>: never.
+=item * It is built on L<Try::Tiny>, so C<catch> and C<finally> work with it.
 
 =back
 
-Use Try::Chain when a step needs arguments, or for its C<catch> and
-C<finally>. Use C<dig> when the steps are plain names, keys and indexes, or
-come from data, and when only C<undef> should stop the walk.
+It also has a function for each kind of step. C<$call_m>, which calls a method,
+doesn't catch a missing one:
+
+    my $city = $order->$call_m('customer')->$call_m('address')->$call_m('city');
 
 =head1 THE GUARDED CHAIN
 
