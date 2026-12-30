@@ -55,14 +55,6 @@ C<Hash#dig> gives a hash's default.
 
 L<Data::Dig>
 
-=head1 SUPPORT
-
-Report bugs at L<https://github.com/tmhall/perl-Data-Dig/issues>.  Report security vulnerabilities as L<https://github.com/tmhall/perl-Data-Dig/security/policy> says.
-
-=head1 SOURCE
-
-L<https://github.com/tmhall/perl-Data-Dig>
-
 =head1 AUTHOR
 
 Miller Hall E<lt>tmhall@cpan.orgE<gt>
