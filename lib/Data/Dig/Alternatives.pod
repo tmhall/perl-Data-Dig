@@ -105,21 +105,26 @@ doesn't catch a missing one:
         && $order->customer->address
         && $order->customer->address->city;
 
+This is plain Perl, so a misspelled method dies, as with C<dig>. It differs from
+C<dig> in these ways:
+
 =over 4
 
-=item * No module. Plain Perl.
+=item * It repeats the chain for every step, and calls each method again for
+every step after it. C<dig> names each step once and calls each method once.
 
-=item * Calls each method again for every step after it. C<dig>: once.
+=item * Any false value stops it, such as C<0> or C<''>, and is returned. C<dig>
+stops only at C<undef>.
 
-=item * Any false value stops it, and is returned: C<0>, C<''>. C<dig>: only
-C<undef> stops.
-
-=item * Long. Repeats the chain.
+=item * With plain accessors, it is faster. C<dig> takes about 4 times as long,
+unless L<Data::Dig::XS> is installed.
 
 =back
 
-Use the guarded chain for one or two steps, where repeating them costs
-nothing. Use C<dig> past that, or when a method is slow or has side effects.
+For one or two steps, it is an okay choice. In a code base that walks many
+chains, such as one with an ORM, prefer C<dig> everywhere. The style stays
+consistent, and adding a step means adding a word. It also encourages methods to
+return C<undef> when they have nothing to return, rather than C<0> or C<''>.
 
 =head1 SEE ALSO
 
