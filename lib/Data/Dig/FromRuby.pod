@@ -2,11 +2,19 @@
 
 Data::Dig::FromRuby - where Data::Dig differs from Ruby's dig, and why
 
+=head1 SYNOPSIS
+
+    # Ruby, on hashes and arrays
+    # color = order.dig(:items, 0, :color)
+
+    # Perl, on hashes, arrays and objects
+    my $color = dig( $order, qw(items 0 color) );
+
 =head1 DESCRIPTION
 
-L<Data::Dig>'s C<dig> takes its name from Ruby's C<dig>, which also walks
-keys and indexes and stops at the first C<nil>, as C<dig> stops at the first
-C<undef>. Where the two differ, it is on purpose:
+L<Data::Dig>'s C<dig> is named after Ruby's. Both walk hash keys and array
+indexes, and stop at the first C<undef>, or C<nil> in Ruby. Where they differ, it
+is on purpose:
 
 =over 4
 
