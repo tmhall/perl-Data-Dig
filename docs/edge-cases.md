@@ -28,8 +28,8 @@ In the examples, `$order` is an object, and `$list` is `[ 10, 20, 30 ]`.
 | | Case | Result | Why | Test |
 |---|---|---|---|---|
 | S1 | The start is `undef` | Stops | It is the check that the function replaces | 30 |
-| S2 | The start is `0` or `''` | Dies: `step 1, 'city': Can't ...` | Only `undef` stops; `0->city` dies too ([#10](https://github.com/tmhall/perl-Data-Dig/issues/10)) | 30 |
-| S3 | A step before the last gives `0` or `''` | Dies at the next step | The same | 30 |
+| S2 | The start is `0` or `''` | Dies: `can't dig into a string or number` in `dig`, `Can't ...` in `dig_m` | Only `undef` stops ([#10](https://github.com/tmhall/perl-Data-Dig/issues/10)) | 10, 20 |
+| S3 | A step before the last gives `0` or `''` | Dies at the next step, the same way | The same | 10, 20 |
 | S4 | The last step gives `0` or `''` | Returns it | It is the answer | 30 |
 | S5 | The last step gives `undef` | Returns `undef`: `(undef)` in list context, not `()` | It is that step's result, not a stop | 30 |
 | S6 | The last step is a method that runs a bare `return` | `()` in list context, `undef` in scalar | It is what the method returned | 30, scalar only |
@@ -77,8 +77,8 @@ In the examples, `$order` is an object, and `$list` is `[ 10, 20, 30 ]`.
 
 | | Case | Result | Why | Test |
 |---|---|---|---|---|
-| V1 | A string part-way | It is a class name, and the next step a class method | As in Perl | 20 |
-| V2 | A number part-way, as in `dig( { id => 1 }, qw(id name) )` | Dies at `name` | `1->name` dies too | 30, for `0` |
+| V1 | A string, as the start or part-way | `dig` dies: `can't dig into a string or number`. `dig_m` takes it as a class name, and calls a class method | In `dig` it may be text from decoded data, and a step on that must never run code. `dig_m` goes by the step ([#166](https://github.com/tmhall/perl-Data-Dig/issues/166)) | 20, 10 |
+| V2 | A number part-way, as in `dig( { id => 1 }, qw(id name) )` | Dies at `name` | There is nothing to read | 20; `dig_m`: 10, for `0` |
 | V3 | A reference to code or a scalar | Dies: `can't dig into an unblessed CODE reference` in `dig` | There is nothing to read, and code is never run | 20 |
 
 ## What a method does
@@ -97,8 +97,8 @@ In the examples, `$order` is an object, and `$list` is `[ 10, 20, 30 ]`.
 | M10 | It calls `dig` itself | Works | The walks share nothing | None |
 | M11 | It asks `caller` who called it | `Data::Dig`. With XS, the package that called `dig` | A limit of pure Perl; in the POD's CAVEATS | None |
 | M12 | It dies, and there is a `$SIG{__DIE__}` handler | The handler runs twice. With XS, once | Pure Perl catches the error and throws it again; in the POD's CAVEATS | None |
-| M13 | The step is `Other::name` | Calls that sub as a method | As in Perl | None |
-| M14 | The step is `SUPER::name` | Dies: looks in the parents of `Data::Dig` | Perl resolves `SUPER` where the call is compiled | None |
+| M13 | The step is `Other::name`, or `Other'name`, the old way to write it | Dies: `a step can't name a package`. On a hash, `dig` reads the key | Perl would call that sub, `CORE::readpipe` included, whatever the start is ([#166](https://github.com/tmhall/perl-Data-Dig/issues/166)) | 30, 10; the key: 20 |
+| M14 | The step is `SUPER::name` | Dies the same way | It would look in the parents of `Data::Dig`, as Perl resolves `SUPER` where the call is compiled | None |
 
 ### M3. A method that runs `last`, `next` or `redo`
 

@@ -151,7 +151,7 @@ subtest "$function_name(..., false value part-way, ...) returns" => sub {
     );
 };
 
-subtest "$function_name(object, step naming a package, ...) returns" => sub {
+subtest "$function_name(object, step naming a package, ...) throws" => sub {
     plan tests => 2;
 
     my $test_data = Local::TestData->new;
@@ -162,22 +162,22 @@ subtest "$function_name(object, step naming a package, ...) returns" => sub {
         new   => { city => 'Oakland' },
     );
 
-    dig_generic_is(
-        test_data         => $test_data,
-        function_name     => $function_name,
-        why               => 'the function in that package is called',
-        start_def         => $order_def,
-        steps             => ['Local::Fixture::Record::city'],
-        expected_returned => ['Oakland'],
+    dig_generic_dies(
+        test_data          => $test_data,
+        function_name      => $function_name,
+        why                => 'its function would be called, whatever the start is',
+        start_def          => $order_def,
+        steps              => ['Local::Fixture::Record::city'],
+        expected_exception => qq{$function_name: step 1, 'Local::Fixture::Record::city': a step can't name a package},
     );
 
-    dig_generic_is(
-        test_data         => $test_data,
-        function_name     => $function_name,
-        why               => q{' is the old way to write ::},
-        start_def         => $order_def,
-        steps             => [q{Local::Fixture::Record'city}],
-        expected_returned => ['Oakland'],
+    dig_generic_dies(
+        test_data          => $test_data,
+        function_name      => $function_name,
+        why                => q{' is the old way to write ::},
+        start_def          => $order_def,
+        steps              => [q{Local::Fixture::Record'city}],
+        expected_exception => qq{$function_name: step 1, 'Local::Fixture::Record'city': a step can't name a package},
     );
 };
 

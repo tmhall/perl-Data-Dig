@@ -269,7 +269,7 @@ subtest 'dig(other reference, ...) throws' => sub {
     );
 };
 
-subtest 'dig(string, ...) returns' => sub {
+subtest 'dig(string, ...) throws' => sub {
     plan tests => 6;
 
     my $test_data = Local::TestData->new;
@@ -279,52 +279,52 @@ subtest 'dig(string, ...) returns' => sub {
         class => 'Local::Fixture::Record',
     );
 
-    dig_is(
-        test_data         => $test_data,
-        why               => 'a class name as the start calls a class method',
-        start_def         => 'Local::Fixture::Record',
-        steps             => ['describe'],
-        expected_returned => ['the Local::Fixture::Record class'],
+    dig_dies(
+        test_data          => $test_data,
+        why                => 'a class name as the start',
+        start_def          => 'Local::Fixture::Record',
+        steps              => ['describe'],
+        expected_exception => q{dig: step 1, 'describe': can't dig into a string or number},
     );
 
-    dig_is(
-        test_data         => $test_data,
-        why               => 'a class name that a method returns does too',
-        start_def         => $order_def,
-        steps             => [qw(class_name describe)],
-        expected_returned => ['the Local::Fixture::Record class'],
+    dig_dies(
+        test_data          => $test_data,
+        why                => 'a class name that a method returns',
+        start_def          => $order_def,
+        steps              => [qw(class_name describe)],
+        expected_exception => q{dig: step 2, 'describe': can't dig into a string or number},
     );
 
-    dig_is(
-        test_data         => $test_data,
-        why               => 'a string in a hash that names a loaded package does too',
-        start_def         => { name => 'Local::Fixture::Record' },
-        steps             => [qw(name describe)],
-        expected_returned => ['the Local::Fixture::Record class'],
+    dig_dies(
+        test_data          => $test_data,
+        why                => 'a string in a hash, even one that names a loaded package',
+        start_def          => { name => 'Local::Fixture::Record' },
+        steps              => [qw(name describe)],
+        expected_exception => q{dig: step 2, 'describe': can't dig into a string or number},
     );
 
-    dig_is(
-        test_data         => $test_data,
-        why               => 'so does one in an array',
-        start_def         => ['Local::Fixture::Record'],
-        steps             => [qw(0 describe)],
-        expected_returned => ['the Local::Fixture::Record class'],
+    dig_dies(
+        test_data          => $test_data,
+        why                => 'or one in an array',
+        start_def          => ['Local::Fixture::Record'],
+        steps              => [qw(0 describe)],
+        expected_exception => q{dig: step 2, 'describe': can't dig into a string or number},
     );
 
-    dig_is(
-        test_data         => $test_data,
-        why               => 'a step naming a package calls its function, whatever the string',
-        start_def         => { name => 'some text' },
-        steps             => [qw(name Local::Fixture::Record::describe)],
-        expected_returned => ['the some text class'],
+    dig_dies(
+        test_data          => $test_data,
+        why                => 'a step naming a package gets no further',
+        start_def          => { name => 'some text' },
+        steps              => [qw(name Local::Fixture::Record::describe)],
+        expected_exception => q{dig: step 2, 'Local::Fixture::Record::describe': can't dig into a string or number},
     );
 
-    dig_is(
-        test_data         => $test_data,
-        why               => 'and whatever the number',
-        start_def         => { id => 5 },
-        steps             => [qw(id Local::Fixture::Record::describe)],
-        expected_returned => ['the 5 class'],
+    dig_dies(
+        test_data          => $test_data,
+        why                => 'nor does one on a number',
+        start_def          => { id => 5 },
+        steps              => [qw(id Local::Fixture::Record::describe)],
+        expected_exception => q{dig: step 2, 'Local::Fixture::Record::describe': can't dig into a string or number},
     );
 };
 
@@ -339,39 +339,35 @@ subtest 'dig(false value, ...) throws' => sub {
         new   => { customer => '', city => 0 },
     );
 
-    # Perl's own message for 0->address, as the Perl running the tests words it
-    my $expected_perl_error = eval { 0->address; 1 } ? 'no error' : $@;
-    $expected_perl_error =~ s/[ ]at[ ].+[ ]line[ ]\d+[.]\n\z//x;
-
     dig_dies(
         test_data          => $test_data,
-        why                => 'a start of 0 is not a stop, and the first step is taken',
+        why                => 'a start of 0 is not a stop, and nothing can be read from it',
         start_def          => 0,
         steps              => ['address'],
-        expected_exception => "dig: step 1, 'address': $expected_perl_error",
+        expected_exception => q{dig: step 1, 'address': can't dig into a string or number},
     );
 
     dig_dies(
         test_data          => $test_data,
-        why                => q{a start of '' is not a stop, and the first step is taken},
+        why                => q{a start of '' is not a stop, and nothing can be read from it},
         start_def          => '',
         steps              => ['address'],
-        expected_exception => q{dig: step 1, 'address': Can't call method "address" without a package or object reference},
+        expected_exception => q{dig: step 1, 'address': can't dig into a string or number},
     );
 
     dig_dies(
         test_data          => $test_data,
-        why                => '0 part-way is not a stop, and the next step is taken',
+        why                => '0 part-way is not a stop, and nothing can be read from it',
         start_def          => $order_def,
         steps              => [qw(city address)],
-        expected_exception => "dig: step 2, 'address': $expected_perl_error",
+        expected_exception => q{dig: step 2, 'address': can't dig into a string or number},
     );
 
     dig_dies(
         test_data          => $test_data,
-        why                => q{'' part-way is not a stop, and the next step is taken},
+        why                => q{'' part-way is not a stop, and nothing can be read from it},
         start_def          => $order_def,
         steps              => [qw(customer address)],
-        expected_exception => q{dig: step 2, 'address': Can't call method "address" without a package or object reference},
+        expected_exception => q{dig: step 2, 'address': can't dig into a string or number},
     );
 };

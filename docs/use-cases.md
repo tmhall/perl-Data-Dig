@@ -20,7 +20,7 @@ A number is permanent: a new use case goes at the end, and a removed one leaves 
 | 8 | [Pick an element of an array](#8-pick-an-element-of-an-array) | |
 | 9 | [End on a method that does some work](#9-end-on-a-method-that-does-some-work) | The last step's context |
 | 10 | [Take the steps from data](#10-take-the-steps-from-data) | Untrusted steps |
-| 11 | [Start from a class](#11-start-from-a-class) | |
+| 11 | [Start from a class](#11-start-from-a-class) | `dig_m`, or call the first method yourself |
 | 12 | [Walk objects only](#12-walk-objects-only) | `dig_m` only |
 
 ### 1. Look up a value
@@ -144,14 +144,20 @@ for my $path ( [qw(shipping address)], [qw(customer address)] ) {
 }
 ```
 
-**Watch for:** a step on an object can call any of its methods, so don't take steps from a user unchecked.
+**Watch for:** a step can call any method of an object, and in `dig_m` of a class, so don't take steps from a user unchecked.
 
 ### 11. Start from a class
 
-The start may be a class name, and the first step a class method.
+In `dig_m`, the start may be a class name, and the first step a class method.
 
 ```perl
-my $currency = dig( 'My::Merchant', qw(current default_currency) );
+my $currency = dig_m( 'My::Merchant', qw(current default_currency) );
+```
+
+**Watch for:** `dig` dies on a string, which may be text from decoded data ([#166](https://github.com/tmhall/perl-Data-Dig/issues/166)). Call the first method yourself, which also lets the walk go on into plain data:
+
+```perl
+my $currency = dig( My::Merchant->current, 'default_currency' );
 ```
 
 ### 12. Walk objects only

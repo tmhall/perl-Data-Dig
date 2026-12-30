@@ -3,7 +3,7 @@ package Data::Dig;
 use strict;
 use warnings;
 
-our $VERSION = '1.000';
+our $VERSION = '1.001';
 
 BEGIN {
     ## no critic (ClassHierarchies::ProhibitExplicitISA Variables::RequireLocalizedPunctuationVars)
@@ -107,12 +107,19 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
                 $step_number++;
                 $step_value = shift @steps;
 
-                # In dig the start decides, in dig_m the step; a non-reference
-                # is a class name to Perl, so can call methods too
+                # In dig the start decides, in dig_m the step. Only dig_m calls
+                # methods on a string, which is a class name to Perl: in dig it
+                # may be text from anywhere
                 my $is_method_call
                     = $is_dig
-                    ? !ref $start || blessed $start
+                    ? blessed $start
                     : $step_value !~ /$ARRAY_INDEX_RE/o;
+
+                # Perl would call that package's function, or a CORE:: one,
+                # whatever the start is
+                if ( $is_method_call && $step_value =~ / :: | ' /x ) {
+                    die "a step can't name a package";
+                }
 
                 # Steps before the last, in scalar context by assignment; each
                 # result is the next step's start
@@ -193,6 +200,8 @@ sub _step_into_data {
 
         return $start->[$step_value];
     }
+
+    die "can't dig into a string or number" if !$ref;
 
     die "can't dig into an unblessed $ref reference";
 }
@@ -321,8 +330,10 @@ method, still dies.
 =head1 FUNCTIONS
 
 C<dig> and C<dig_m> each take a starting value, C<$start>, and a list of steps,
-C<@steps>, which may come from data: C<dig( $obj, @$steps )>. A step on an
-object can call any of its methods, so don't take steps from a user unchecked.
+C<@steps>, which may come from data: C<dig( $obj, @$steps )>. A step can call
+any method of an object, and in C<dig_m> of a class, so don't take steps from a
+user unchecked. A method step can't name a package, as in C<Other::name>; it
+croaks.
 
 Either one also works as a method once imported into a class:
 C<$obj-E<gt>dig(qw(a b c))>.
@@ -345,8 +356,8 @@ the step before. What a step is taken on decides what it does:
 
 =over 4
 
-=item * A B<blessed object>, or a B<string>, which Perl takes as a class name:
-the step is a method call. A blessed hash is never read by key.
+=item * A B<blessed object>: the step is a method call. A blessed hash is never
+read by key.
 
 =item * An unblessed B<hash> reference: the step is a key, even when it looks
 like an integer.
@@ -355,6 +366,10 @@ like an integer.
 negative. A step that isn't an integer croaks.
 
 =back
+
+A step on anything else, such as a string, croaks. To start from a class name,
+use C<dig_m>, or call the first method yourself:
+C<dig( My::Merchant-E<gt>current, 'default_currency' )>.
 
 Walking never autovivifies.
 
@@ -372,7 +387,8 @@ The step alone decides what it does, not what it is taken on:
 =item * An B<integer>, which may be negative: the step is an index. It works on
 array references, array-based objects and objects that overload C<@{}>.
 
-=item * B<Anything else>: the step is a method call.
+=item * B<Anything else>: the step is a method call. On a string, which Perl takes
+as a class name, it calls a class method.
 
 =back
 
@@ -408,8 +424,9 @@ C<scalar>, so a stop gives C<undef> rather than an empty list:
 
 =head2 Exceptions
 
-C<dig> and C<dig_m> throw what plain Perl would throw for the same step. They
-don't check C<can> first, so C<AUTOLOAD> methods work.
+Except for the steps they refuse themselves, C<dig> and C<dig_m> throw what
+plain Perl would throw for the same step. They don't check C<can> first, so
+C<AUTOLOAD> methods work.
 
 An error from the step itself, such as a missing method or the wrong kind of
 reference, is rethrown from the caller's line, naming the step and its number,

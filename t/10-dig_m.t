@@ -1,7 +1,7 @@
 use strict;
 use warnings;
 
-use Test::More tests => 7;
+use Test::More tests => 8;
 
 use FindBin ();
 
@@ -274,6 +274,25 @@ subtest 'dig_m(false value, ...) throws' => sub {
 };
 
 subtest 'dig_m(string, ...) returns' => sub {
+    plan tests => 1;
+
+    my $test_data = Local::TestData->new;
+
+    my $order_def = $test_data->define_object(
+        name  => 'order',
+        class => 'Local::Fixture::Record',
+    );
+
+    dig_m_is(
+        test_data         => $test_data,
+        why               => 'a string returned part-way is a class name for the next step',
+        start_def         => $order_def,
+        steps             => [qw(class_name describe)],
+        expected_returned => ['the Local::Fixture::Record class'],
+    );
+};
+
+subtest 'dig_m(string, step naming a package, ...) throws' => sub {
     plan tests => 2;
 
     my $test_data = Local::TestData->new;
@@ -284,19 +303,19 @@ subtest 'dig_m(string, ...) returns' => sub {
         new   => { name => 'some text' },
     );
 
-    dig_m_is(
-        test_data         => $test_data,
-        why               => 'a string returned part-way is a class name for the next step',
-        start_def         => $order_def,
-        steps             => [qw(class_name describe)],
-        expected_returned => ['the Local::Fixture::Record class'],
+    dig_m_dies(
+        test_data          => $test_data,
+        why                => 'its function would be called with text that a method returned',
+        start_def          => $order_def,
+        steps              => [qw(name Local::Fixture::Record::describe)],
+        expected_exception => q{dig_m: step 2, 'Local::Fixture::Record::describe': a step can't name a package},
     );
 
-    dig_m_is(
-        test_data         => $test_data,
-        why               => 'a step naming a package calls its function, whatever the string',
-        start_def         => $order_def,
-        steps             => [qw(name Local::Fixture::Record::describe)],
-        expected_returned => ['the some text class'],
+    dig_m_dies(
+        test_data          => $test_data,
+        why                => 'or with a string that is the start',
+        start_def          => 'some text',
+        steps              => ['Local::Fixture::Record::describe'],
+        expected_exception => q{dig_m: step 1, 'Local::Fixture::Record::describe': a step can't name a package},
     );
 };
