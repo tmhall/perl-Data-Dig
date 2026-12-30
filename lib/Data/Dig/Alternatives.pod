@@ -2,15 +2,46 @@
 
 Data::Dig::Alternatives - how Data::Dig compares with other ways to walk a chain in Perl
 
+=head1 SYNOPSIS
+
+    # The same chain, four ways
+
+    # Data::Dig
+    my $city = dig( $order, qw(customer address city) );
+
+    # Syntax::Infix::OptionalChain
+    my $city = $order?->customer?->address?->city;
+
+    # Try::Chain
+    my $city = try_chain { $order->customer->address->city };
+
+    # The guarded chain, without a module
+    my $city = $order
+        && $order->customer
+        && $order->customer->address
+        && $order->customer->address->city;
+
 =head1 DESCRIPTION
 
-L<Data::Dig>'s C<dig> and C<dig_m> walk from a starting value through a list
-of steps, each a method call, a hash key or an array index, and return nothing
-when they meet C<undef> on the way. Perl has other ways to do that. Each
-section below opens with the differences in short, then says when to reach for
-that tool and when for C<dig>.
+Each of these walks a chain and stops at C<undef>. Which one to use depends on
+the chain:
 
-If you know Ruby's C<dig>, see L<Data::Dig::FromRuby>.
+=over 4
+
+=item * B<Perl 5.38 or later>, with the chain written out in the code: use the
+C<?-E<gt>> operator of L<Syntax::Infix::OptionalChain>.
+
+=item * B<A step needs arguments>: use L<Try::Chain>.
+
+=item * B<One or two steps>: use the guarded chain, since there is little to
+repeat.
+
+=item * B<Anything else>, such as an older Perl or steps that come from data: use
+L<Data::Dig>.
+
+=back
+
+The sections below say how each one differs from C<dig>.
 
 =head1 THE ?-E<gt> OPERATOR
 
