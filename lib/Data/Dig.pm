@@ -315,7 +315,8 @@ Data::Dig - walk a chain of methods, hash keys and array indexes, stopping at th
 Data::Dig provides two functions, C<dig> and C<dig_m>, that walk from a starting
 value through a list of steps, each a method call, a hash key or an array
 index, and return the last step's result. When the walk meets C<undef> on the
-way, it stops and returns nothing.
+way, it stops and returns nothing. A mistake in the code, such as a misspelled
+method, still dies.
 
 =head1 FUNCTIONS
 
@@ -478,8 +479,8 @@ The XS version differs; see L<Data::Dig::XS/CAVEATS>.
 
 =head1 SEE ALSO
 
-L<Data::Dig::Alternatives> compares C<dig> with these, and says when to use
-each:
+L<Data::Dig::Alternatives> compares C<dig> with these, and says what each does
+with a mistake in the code:
 
 =over 4
 
