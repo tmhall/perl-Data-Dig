@@ -4,7 +4,7 @@ Revision history for Data-Dig
     [Changed]
     - The POD is shorter, and its SYNOPSIS shows what dig replaces (#152)
     - The POD's SYNOPSIS has clearer examples (#148)
-    - Data::Dig::Alternatives opens with when to use each tool (#154)
+    - Data::Dig::Alternatives says how each tool treats a mistake (#154)
 
 0.031  2026-12-29
     [Changed]
