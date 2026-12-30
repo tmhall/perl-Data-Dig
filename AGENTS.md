@@ -70,9 +70,9 @@ Don't propose changing these.
 
 - Only `undef` stops the walk, at the start too; a step on a `0` or `''` throws
   (#10).
-- `dig` never calls a method on a string, and a method step never names a
-  package, as in `Other::name`: the steps or the data could then choose the
-  code that runs (#166).
+- No step is taken on a string, other than a class name that `dig_m` starts
+  from, and a method step never names a package, as in `Other::name`: the steps
+  or the data could then choose the code that runs (#166).
 - No step checks `can` first, so `AUTOLOAD` methods work (#1).
 - A value's own `dig` is not called to finish the walk, as Ruby's is (#40).
 - A CODE reference is not a step; it croaks before the walk starts (#9).

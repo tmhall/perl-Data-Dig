@@ -258,42 +258,23 @@ subtest 'dig_m(false value, ...) throws' => sub {
 
     dig_m_dies(
         test_data          => $test_data,
-        why                => '0 part-way is not a stop, and the next step is taken',
+        why                => '0 part-way is not a stop, and nothing can be read from it',
         start_def          => $order_def,
         steps              => [qw(city address)],
-        expected_exception => "dig_m: step 2, 'address': $expected_perl_error",
+        expected_exception => q{dig_m: step 2, 'address': can't dig into a string or number},
     );
 
     dig_m_dies(
         test_data          => $test_data,
-        why                => q{'' part-way is not a stop, and the next step is taken},
+        why                => q{'' part-way is not a stop, and nothing can be read from it},
         start_def          => $order_def,
         steps              => [qw(customer address)],
-        expected_exception => q{dig_m: step 2, 'address': Can't call method "address" without a package or object reference},
+        expected_exception => q{dig_m: step 2, 'address': can't dig into a string or number},
     );
 };
 
-subtest 'dig_m(string, ...) returns' => sub {
-    plan tests => 1;
-
-    my $test_data = Local::TestData->new;
-
-    my $order_def = $test_data->define_object(
-        name  => 'order',
-        class => 'Local::Fixture::Record',
-    );
-
-    dig_m_is(
-        test_data         => $test_data,
-        why               => 'a string returned part-way is a class name for the next step',
-        start_def         => $order_def,
-        steps             => [qw(class_name describe)],
-        expected_returned => ['the Local::Fixture::Record class'],
-    );
-};
-
-subtest 'dig_m(string, step naming a package, ...) throws' => sub {
-    plan tests => 2;
+subtest 'dig_m(..., string part-way, ...) throws' => sub {
+    plan tests => 4;
 
     my $test_data = Local::TestData->new;
 
@@ -305,15 +286,45 @@ subtest 'dig_m(string, step naming a package, ...) throws' => sub {
 
     dig_m_dies(
         test_data          => $test_data,
-        why                => 'its function would be called with text that a method returned',
+        why                => 'a class name that a method returns',
         start_def          => $order_def,
-        steps              => [qw(name Local::Fixture::Record::describe)],
-        expected_exception => q{dig_m: step 2, 'Local::Fixture::Record::describe': a step can't name a package},
+        steps              => [qw(class_name describe)],
+        expected_exception => q{dig_m: step 2, 'describe': can't dig into a string or number},
     );
 
     dig_m_dies(
         test_data          => $test_data,
-        why                => 'or with a string that is the start',
+        why                => 'or one in an array',
+        start_def          => ['Local::Fixture::Record'],
+        steps              => [qw(0 describe)],
+        expected_exception => q{dig_m: step 2, 'describe': can't dig into a string or number},
+    );
+
+    dig_m_dies(
+        test_data          => $test_data,
+        why                => 'a step naming a package gets no further',
+        start_def          => $order_def,
+        steps              => [qw(name Local::Fixture::Record::describe)],
+        expected_exception => q{dig_m: step 2, 'Local::Fixture::Record::describe': can't dig into a string or number},
+    );
+
+    dig_m_dies(
+        test_data          => $test_data,
+        why                => 'nor does an index',
+        start_def          => $order_def,
+        steps              => [qw(name 0)],
+        expected_exception => q{dig_m: step 2, '0': can't dig into a string or number},
+    );
+};
+
+subtest 'dig_m(string, step naming a package, ...) throws' => sub {
+    plan tests => 1;
+
+    my $test_data = Local::TestData->new;
+
+    dig_m_dies(
+        test_data          => $test_data,
+        why                => 'its function would be called with the string',
         start_def          => 'some text',
         steps              => ['Local::Fixture::Record::describe'],
         expected_exception => q{dig_m: step 1, 'Local::Fixture::Record::describe': a step can't name a package},

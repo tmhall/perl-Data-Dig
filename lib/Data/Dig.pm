@@ -64,7 +64,9 @@ sub dig_m {    ## no critic (RequireArgUnpacking) hands @_ on to _dig_generic
 # Entered by goto from dig and dig_m, in the caller's context, which the last
 # step inherits. Perl's own errors from a step itself are croaked from the
 # caller's line, naming the step; the rest pass untouched.
-sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or dig_m added
+#
+# Over the complexity limit for now: its error handling could be a sub of its own
+sub _dig_generic {    ## no critic (RequireArgUnpacking ProhibitExcessComplexity) shifts off what dig or dig_m added
     my $function_name     = shift;
     my $first_step_number = shift;
 
@@ -107,9 +109,13 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking) shifts off what dig or 
                 $step_number++;
                 $step_value = shift @steps;
 
-                # In dig the start decides, in dig_m the step. Only dig_m calls
-                # methods on a string, which is a class name to Perl: in dig it
-                # may be text from anywhere
+                # To Perl a string is a class name, but it may be text from
+                # anywhere, so only dig_m takes one, and only as the start
+                if ( !ref $start && ( $is_dig || $step_number > 1 ) ) {
+                    die "can't dig into a string or number";
+                }
+
+                # In dig the start decides, in dig_m the step
                 my $is_method_call
                     = $is_dig
                     ? blessed $start
@@ -200,8 +206,6 @@ sub _step_into_data {
 
         return $start->[$step_value];
     }
-
-    die "can't dig into a string or number" if !$ref;
 
     die "can't dig into an unblessed $ref reference";
 }
@@ -331,9 +335,9 @@ method, still dies.
 
 C<dig> and C<dig_m> each take a starting value, C<$start>, and a list of steps,
 C<@steps>, which may come from data: C<dig( $obj, @$steps )>. A step can call
-any method of an object, and in C<dig_m> of a class, so don't take steps from a
-user unchecked. A method step can't name a package, as in C<Other::name>; it
-croaks.
+any method of an object, or of a class that C<dig_m> starts from, so don't take
+steps from a user unchecked. A method step can't name a package, as in
+C<Other::name>; it croaks.
 
 Either one also works as a method once imported into a class:
 C<$obj-E<gt>dig(qw(a b c))>.
@@ -387,10 +391,12 @@ The step alone decides what it does, not what it is taken on:
 =item * An B<integer>, which may be negative: the step is an index. It works on
 array references, array-based objects and objects that overload C<@{}>.
 
-=item * B<Anything else>: the step is a method call. On a string, which Perl takes
-as a class name, it calls a class method.
+=item * B<Anything else>: the step is a method call.
 
 =back
+
+C<$start> may be a string, which Perl takes as a class name. A step on any later
+string croaks.
 
 Use C<dig_m> to walk objects, such as ORM rows, where meeting a plain hash is a
 mistake: it croaks rather than reading a key.

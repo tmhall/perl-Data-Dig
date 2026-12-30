@@ -29,7 +29,7 @@ In the examples, `$order` is an object, and `$list` is `[ 10, 20, 30 ]`.
 |---|---|---|---|---|
 | S1 | The start is `undef` | Stops | It is the check that the function replaces | 30 |
 | S2 | The start is `0` or `''` | Dies: `can't dig into a string or number` in `dig`, `Can't ...` in `dig_m` | Only `undef` stops ([#10](https://github.com/tmhall/perl-Data-Dig/issues/10)) | 10, 20 |
-| S3 | A step before the last gives `0` or `''` | Dies at the next step, the same way | The same | 10, 20 |
+| S3 | A step before the last gives `0` or `''` | Dies at the next step: `can't dig into a string or number` | The same | 10, 20 |
 | S4 | The last step gives `0` or `''` | Returns it | It is the answer | 30 |
 | S5 | The last step gives `undef` | Returns `undef`: `(undef)` in list context, not `()` | It is that step's result, not a stop | 30 |
 | S6 | The last step is a method that runs a bare `return` | `()` in list context, `undef` in scalar | It is what the method returned | 30, scalar only |
@@ -77,7 +77,7 @@ In the examples, `$order` is an object, and `$list` is `[ 10, 20, 30 ]`.
 
 | | Case | Result | Why | Test |
 |---|---|---|---|---|
-| V1 | A string, as the start or part-way | `dig` dies: `can't dig into a string or number`. `dig_m` takes it as a class name, and calls a class method | In `dig` it may be text from decoded data, and a step on that must never run code. `dig_m` goes by the step ([#166](https://github.com/tmhall/perl-Data-Dig/issues/166)) | 20, 10 |
+| V1 | A string, as the start or part-way | Dies: `can't dig into a string or number`. Only `dig_m` takes one, as the start: it is a class name, and the first step a class method | It may be text from decoded data or a user, and a step on that must never run code. Starting from a class is [use case 11](use-cases.md#11-start-from-a-class); there is none for a class part-way ([#166](https://github.com/tmhall/perl-Data-Dig/issues/166)) | 20, 10 |
 | V2 | A number part-way, as in `dig( { id => 1 }, qw(id name) )` | Dies at `name` | There is nothing to read | 20; `dig_m`: 10, for `0` |
 | V3 | A reference to code or a scalar | Dies: `can't dig into an unblessed CODE reference` in `dig` | There is nothing to read, and code is never run | 20 |
 

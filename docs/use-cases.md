@@ -144,7 +144,7 @@ for my $path ( [qw(shipping address)], [qw(customer address)] ) {
 }
 ```
 
-**Watch for:** a step can call any method of an object, and in `dig_m` of a class, so don't take steps from a user unchecked.
+**Watch for:** a step can call any method of an object, or of a class that `dig_m` starts from, so don't take steps from a user unchecked.
 
 ### 11. Start from a class
 
