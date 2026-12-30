@@ -1,7 +1,7 @@
 use strict;
 use warnings;
 
-use Test::More tests => 8;
+use Test::More tests => 10;
 
 use FindBin ();
 
@@ -14,8 +14,8 @@ use Local::TestData;
 
 # What each step does depends on the value in hand at that step
 
-subtest 'dig(object or class name, ...) returns' => sub {
-    plan tests => 4;
+subtest 'dig(object, ...) returns' => sub {
+    plan tests => 2;
 
     my $test_data = Local::TestData->new;
 
@@ -45,22 +45,6 @@ subtest 'dig(object or class name, ...) returns' => sub {
 
     dig_is(
         test_data         => $test_data,
-        why               => 'a class name as the start calls a class method',
-        start_def         => 'Local::Fixture::Record',
-        steps             => ['describe'],
-        expected_returned => ['the Local::Fixture::Record class'],
-    );
-
-    dig_is(
-        test_data         => $test_data,
-        why               => 'a string returned part-way is a class name for the next step',
-        start_def         => $order_def,
-        steps             => [qw(class_name describe)],
-        expected_returned => ['the Local::Fixture::Record class'],
-    );
-
-    dig_is(
-        test_data         => $test_data,
         why               => 'an unblessed hash returned by a method is read by key',
         start_def         => $order_def,
         steps             => [qw(customer unblessed_hash zip)],
@@ -68,7 +52,7 @@ subtest 'dig(object or class name, ...) returns' => sub {
     );
 };
 
-subtest 'dig(object or class name, ...) throws' => sub {
+subtest 'dig(object, ...) throws' => sub {
     plan tests => 1;
 
     my $test_data = Local::TestData->new;
@@ -90,7 +74,7 @@ subtest 'dig(object or class name, ...) throws' => sub {
 };
 
 subtest 'dig(unblessed HASH, ...) returns' => sub {
-    plan tests => 5;
+    plan tests => 7;
 
     my $test_data = Local::TestData->new;
 
@@ -108,6 +92,22 @@ subtest 'dig(unblessed HASH, ...) returns' => sub {
         start_def         => { 0 => 'zero' },
         steps             => [0],
         expected_returned => ['zero'],
+    );
+
+    dig_is(
+        test_data         => $test_data,
+        why               => 'a step that would name a package is a key too',
+        start_def         => { 'Local::Fixture::Record::describe' => 'a value' },
+        steps             => ['Local::Fixture::Record::describe'],
+        expected_returned => ['a value'],
+    );
+
+    dig_is(
+        test_data         => $test_data,
+        why               => q{so is one with a '},
+        start_def         => { q{customer's city} => 'Oakland' },
+        steps             => [q{customer's city}],
+        expected_returned => ['Oakland'],
     );
 
     dig_is(
@@ -266,5 +266,112 @@ subtest 'dig(other reference, ...) throws' => sub {
         start_def          => \'text',
         steps              => ['name'],
         expected_exception => q{dig: step 1, 'name': can't dig into an unblessed SCALAR reference},
+    );
+};
+
+subtest 'dig(string, ...) returns' => sub {
+    plan tests => 6;
+
+    my $test_data = Local::TestData->new;
+
+    my $order_def = $test_data->define_object(
+        name  => 'order',
+        class => 'Local::Fixture::Record',
+    );
+
+    dig_is(
+        test_data         => $test_data,
+        why               => 'a class name as the start calls a class method',
+        start_def         => 'Local::Fixture::Record',
+        steps             => ['describe'],
+        expected_returned => ['the Local::Fixture::Record class'],
+    );
+
+    dig_is(
+        test_data         => $test_data,
+        why               => 'a class name that a method returns does too',
+        start_def         => $order_def,
+        steps             => [qw(class_name describe)],
+        expected_returned => ['the Local::Fixture::Record class'],
+    );
+
+    dig_is(
+        test_data         => $test_data,
+        why               => 'a string in a hash that names a loaded package does too',
+        start_def         => { name => 'Local::Fixture::Record' },
+        steps             => [qw(name describe)],
+        expected_returned => ['the Local::Fixture::Record class'],
+    );
+
+    dig_is(
+        test_data         => $test_data,
+        why               => 'so does one in an array',
+        start_def         => ['Local::Fixture::Record'],
+        steps             => [qw(0 describe)],
+        expected_returned => ['the Local::Fixture::Record class'],
+    );
+
+    dig_is(
+        test_data         => $test_data,
+        why               => 'a step naming a package calls its function, whatever the string',
+        start_def         => { name => 'some text' },
+        steps             => [qw(name Local::Fixture::Record::describe)],
+        expected_returned => ['the some text class'],
+    );
+
+    dig_is(
+        test_data         => $test_data,
+        why               => 'and whatever the number',
+        start_def         => { id => 5 },
+        steps             => [qw(id Local::Fixture::Record::describe)],
+        expected_returned => ['the 5 class'],
+    );
+};
+
+subtest 'dig(false value, ...) throws' => sub {
+    plan tests => 4;
+
+    my $test_data = Local::TestData->new;
+
+    my $order_def = $test_data->define_object(
+        name  => 'order',
+        class => 'Local::Fixture::Record',
+        new   => { customer => '', city => 0 },
+    );
+
+    # Perl's own message for 0->address, as the Perl running the tests words it
+    my $expected_perl_error = eval { 0->address; 1 } ? 'no error' : $@;
+    $expected_perl_error =~ s/[ ]at[ ].+[ ]line[ ]\d+[.]\n\z//x;
+
+    dig_dies(
+        test_data          => $test_data,
+        why                => 'a start of 0 is not a stop, and the first step is taken',
+        start_def          => 0,
+        steps              => ['address'],
+        expected_exception => "dig: step 1, 'address': $expected_perl_error",
+    );
+
+    dig_dies(
+        test_data          => $test_data,
+        why                => q{a start of '' is not a stop, and the first step is taken},
+        start_def          => '',
+        steps              => ['address'],
+        expected_exception => q{dig: step 1, 'address': Can't call method "address" without a package or object reference},
+    );
+
+    dig_dies(
+        test_data          => $test_data,
+        why                => '0 part-way is not a stop, and the next step is taken',
+        start_def          => $order_def,
+        steps              => [qw(city address)],
+        expected_exception => "dig: step 2, 'address': $expected_perl_error",
+    );
+
+    dig_dies(
+        test_data          => $test_data,
+        why                => q{'' part-way is not a stop, and the next step is taken},
+        start_def          => $order_def,
+        steps              => [qw(customer address)],
+        expected_exception => q{dig: step 2, 'address': Can't call method "address" without a package or object reference},
     );
 };

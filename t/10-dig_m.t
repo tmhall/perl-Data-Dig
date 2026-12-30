@@ -1,7 +1,7 @@
 use strict;
 use warnings;
 
-use Test::More tests => 5;
+use Test::More tests => 7;
 
 use FindBin ();
 
@@ -223,4 +223,80 @@ subtest 'dig_m(unblessed ARRAY, ...) with an integer written another way throws'
             expected_exception => qq{dig_m: step 1, '$step': Can't call method "$step" on unblessed reference},
         );
     }
+};
+
+subtest 'dig_m(false value, ...) throws' => sub {
+    plan tests => 4;
+
+    my $test_data = Local::TestData->new;
+
+    my $order_def = $test_data->define_object(
+        name  => 'order',
+        class => 'Local::Fixture::Record',
+        new   => { customer => '', city => 0 },
+    );
+
+    # Perl's own message for 0->address, as the Perl running the tests words it
+    my $expected_perl_error = eval { 0->address; 1 } ? 'no error' : $@;
+    $expected_perl_error =~ s/[ ]at[ ].+[ ]line[ ]\d+[.]\n\z//x;
+
+    dig_m_dies(
+        test_data          => $test_data,
+        why                => 'a start of 0 is not a stop, and the first step is taken',
+        start_def          => 0,
+        steps              => ['address'],
+        expected_exception => "dig_m: step 1, 'address': $expected_perl_error",
+    );
+
+    dig_m_dies(
+        test_data          => $test_data,
+        why                => q{a start of '' is not a stop, and the first step is taken},
+        start_def          => '',
+        steps              => ['address'],
+        expected_exception => q{dig_m: step 1, 'address': Can't call method "address" without a package or object reference},
+    );
+
+    dig_m_dies(
+        test_data          => $test_data,
+        why                => '0 part-way is not a stop, and the next step is taken',
+        start_def          => $order_def,
+        steps              => [qw(city address)],
+        expected_exception => "dig_m: step 2, 'address': $expected_perl_error",
+    );
+
+    dig_m_dies(
+        test_data          => $test_data,
+        why                => q{'' part-way is not a stop, and the next step is taken},
+        start_def          => $order_def,
+        steps              => [qw(customer address)],
+        expected_exception => q{dig_m: step 2, 'address': Can't call method "address" without a package or object reference},
+    );
+};
+
+subtest 'dig_m(string, ...) returns' => sub {
+    plan tests => 2;
+
+    my $test_data = Local::TestData->new;
+
+    my $order_def = $test_data->define_object(
+        name  => 'order',
+        class => 'Local::Fixture::Record',
+        new   => { name => 'some text' },
+    );
+
+    dig_m_is(
+        test_data         => $test_data,
+        why               => 'a string returned part-way is a class name for the next step',
+        start_def         => $order_def,
+        steps             => [qw(class_name describe)],
+        expected_returned => ['the Local::Fixture::Record class'],
+    );
+
+    dig_m_is(
+        test_data         => $test_data,
+        why               => 'a step naming a package calls its function, whatever the string',
+        start_def         => $order_def,
+        steps             => [qw(name Local::Fixture::Record::describe)],
+        expected_returned => ['the some text class'],
+    );
 };

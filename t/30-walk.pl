@@ -5,7 +5,7 @@ use warnings;
 # exceptions. 30-walk-dig.t and 30-walk-dig_m.t each run this script with
 # their function's name, so both meet every case here
 
-use Test::More tests => 12;
+use Test::More tests => 10;
 
 use Carp qw(confess);
 use FindBin ();
@@ -112,34 +112,6 @@ subtest "$function_name(undef or lone start, ...) returns" => sub {
     );
 };
 
-subtest "$function_name(false start, ...) throws" => sub {
-    plan tests => 2;
-
-    my $test_data = Local::TestData->new;
-
-    # Perl's own message for 0->city, as the Perl running the tests words it
-    my $expected_perl_error = eval { 0->city; 1 } ? 'no error' : $@;
-    $expected_perl_error =~ s/[ ]at[ ].+[ ]line[ ]\d+[.]\n\z//x;
-
-    dig_generic_dies(
-        test_data          => $test_data,
-        function_name      => $function_name,
-        why                => 'a start of 0 is not a stop, and the first step is taken',
-        start_def          => 0,
-        steps              => ['city'],
-        expected_exception => "$function_name: step 1, 'city': $expected_perl_error",
-    );
-
-    dig_generic_dies(
-        test_data          => $test_data,
-        function_name      => $function_name,
-        why                => q{a start of '' is not a stop, and the first step is taken},
-        start_def          => '',
-        steps              => ['city'],
-        expected_exception => qq{$function_name: step 1, 'city': Can't call method "city" without a package or object reference},
-    );
-};
-
 subtest "$function_name(..., false value part-way, ...) returns" => sub {
     plan tests => 3;
 
@@ -179,50 +151,33 @@ subtest "$function_name(..., false value part-way, ...) returns" => sub {
     );
 };
 
-subtest "$function_name(..., false value part-way, ...) throws" => sub {
-    plan tests => 1;
+subtest "$function_name(object, step naming a package, ...) returns" => sub {
+    plan tests => 2;
 
     my $test_data = Local::TestData->new;
 
     my $order_def = $test_data->define_object(
         name  => 'order',
         class => 'Local::Fixture::Record',
-        new   => { customer => '' },
+        new   => { city => 'Oakland' },
     );
 
-    dig_generic_dies(
-        test_data          => $test_data,
-        function_name      => $function_name,
-        why                => q{'' part-way is not a stop, and the next step is taken},
-        start_def          => $order_def,
-        steps              => [qw(customer address)],
-        expected_exception =>
-            qq{$function_name: step 2, 'address': Can't call method "address" without a package or object reference},
-    );
-};
-
-subtest "$function_name(..., 0 part-way, ...) throws" => sub {
-    plan tests => 1;
-
-    my $test_data = Local::TestData->new;
-
-    my $order_def = $test_data->define_object(
-        name  => 'order',
-        class => 'Local::Fixture::Record',
-        new   => { city => 0 },
+    dig_generic_is(
+        test_data         => $test_data,
+        function_name     => $function_name,
+        why               => 'the function in that package is called',
+        start_def         => $order_def,
+        steps             => ['Local::Fixture::Record::city'],
+        expected_returned => ['Oakland'],
     );
 
-    # Perl's own message for 0->address, as the Perl running the tests words it
-    my $expected_perl_error = eval { 0->address; 1 } ? 'no error' : $@;
-    $expected_perl_error =~ s/[ ]at[ ].+[ ]line[ ]\d+[.]\n\z//x;
-
-    dig_generic_dies(
-        test_data          => $test_data,
-        function_name      => $function_name,
-        why                => '0 part-way is not a stop, and the next step is taken',
-        start_def          => $order_def,
-        steps              => [qw(city address)],
-        expected_exception => "$function_name: step 2, 'address': $expected_perl_error",
+    dig_generic_is(
+        test_data         => $test_data,
+        function_name     => $function_name,
+        why               => q{' is the old way to write ::},
+        start_def         => $order_def,
+        steps             => [q{Local::Fixture::Record'city}],
+        expected_returned => ['Oakland'],
     );
 };
 
