@@ -5,7 +5,7 @@ Each unusual case, what happens, and why, so that anyone can check that it is wh
 - **Both functions do the same** unless a row says otherwise, and so do pure Perl and Data::Dig::XS.
 - **"Stops"** means that the walk ends there and returns nothing: `()` in list context, `undef` in scalar context.
 - **Dies** messages are cut short. Perl's own wording varies by version.
-- **Test** names the file in `t/` that covers the case. `30` is `30-walk.pl`, which runs for both functions, `10` is `10-dig_m.t`, `20` is `20-dig.t` and `40` is `40-callers-eval-error.t`. **None** means that nothing would fail if the behavior changed. Those cases, and the ones tested only in part, were looked at in [#136](https://github.com/tmhall/perl-Data-Dig/issues/136) and don't need a test: most are Perl's own behavior, a limit that the POD describes, or unlikely to come up.
+- **Test** names the file in `t/` that covers the case. `30` is `30-walk.pl`, which runs for both functions, `10` is `10-dig_m.t`, `20` is `20-dig.t` and `40` is `40-callers-eval-error.t`. `caveats` is `caveats.t` in `xt/`. **None** means that nothing would fail if the behavior changed. Those cases, and the ones tested only in part, were looked at in [#136](https://github.com/tmhall/perl-Data-Dig/issues/136) and don't need a test: most are Perl's own behavior, or unlikely to come up.
 
 Each case has a number: its section's letter, then its place, such as A4 for the fourth under Arrays. A number is permanent: a new case goes at the end of its section, and a removed one leaves a gap.
 
@@ -33,7 +33,7 @@ In the examples, `$order` is an object, and `$list` is `[ 10, 20, 30 ]`.
 | S4 | The last step gives `0` or `''` | Returns it | It is the answer | 30 |
 | S5 | The last step gives `undef` | Returns `undef`: `(undef)` in list context, not `()` | It is that step's result, not a stop | 30 |
 | S6 | The last step is a method that runs a bare `return` | `()` in list context, `undef` in scalar | It is what the method returned | 30, scalar only |
-| S7 | No steps | Returns the start, or nothing if it is `undef` | Steps may come from data, and an empty path means "here" | 30; `undef`: None |
+| S7 | No steps | Returns the start, or nothing if it is `undef` | Steps may come from data, and an empty path means "here" | 30 |
 
 ## The list of steps
 
@@ -72,6 +72,7 @@ In the examples, `$order` is an object, and `$list` is `[ 10, 20, 30 ]`.
 | A7 | A word, as in `dig( $list, 'first' )` | Dies the same way | Perl would quietly read index 0 | 20, 10 |
 | A8 | An index too large for Perl's integers, as in `dig( $list, '99999999999999999999' )` | Whatever `$list->[$index]` gives: it can wrap around to a real element, here `30` | It is an index, so it goes to Perl as it is, and a tied array may answer for any index ([#133](https://github.com/tmhall/perl-Data-Dig/issues/133)) | None needed: it is Perl's own, and varies by version |
 | A9 | An array-based object, or one that overloads `@{}` | `dig_m` reads the index. `dig` calls a method named `1`, and dies | `dig` never looks inside an object | 10; `dig`: None |
+| A10 | An index past the end part-way, as in `dig( $list, 5, 'name' )` | The array isn't changed | Reading must never autovivify | 20 |
 
 ## Values that aren't a hash, an array or an object
 
@@ -95,8 +96,8 @@ In the examples, `$order` is an object, and `$list` is `[ 10, 20, 30 ]`.
 | M8 | It is handled by `AUTOLOAD` | Called | Nothing checks `can` first ([#1](https://github.com/tmhall/perl-Data-Dig/issues/1)) | 30 |
 | M9 | The object has its own `dig` method | Not used, except for a step named `dig` | Handing over the walk would hand over its rules ([#40](https://github.com/tmhall/perl-Data-Dig/issues/40)) | 30 |
 | M10 | It calls `dig` itself | Works | The walks share nothing | None |
-| M11 | It asks `caller` who called it | `Data::Dig`. With XS, the package that called `dig` | A limit of pure Perl; in the POD's CAVEATS | None |
-| M12 | It dies, and there is a `$SIG{__DIE__}` handler | The handler runs twice. With XS, once | Pure Perl catches the error and throws it again; in the POD's CAVEATS | None |
+| M11 | It asks `caller` who called it | `Data::Dig`. With XS, the package that called `dig` | A limit of pure Perl; in the POD's CAVEATS | caveats |
+| M12 | It dies, and there is a `$SIG{__DIE__}` handler | The handler runs twice. With XS, once | Pure Perl catches the error and throws it again; in the POD's CAVEATS | caveats |
 | M13 | The step is `Other::name`, or `Other'name`, the old way to write it | Dies: `a step can't name a package`. On a hash, `dig` reads the key | Perl would call that sub, `CORE::readpipe` included, whatever the start is ([#166](https://github.com/tmhall/perl-Data-Dig/issues/166)) | 30, 10; the key: 20 |
 | M14 | The step is `SUPER::name` | Dies the same way | It would look in the parents of `Data::Dig`, as Perl resolves `SUPER` where the call is compiled | None |
 
