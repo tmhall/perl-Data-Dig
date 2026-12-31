@@ -1,6 +1,6 @@
 Revision history for Data-Dig
 
-1.001  Not Released
+1.001  2026-12-31
     [Incompatible]
     - dig and dig_m croak on a method step that names a package, such as
       Other::name, which could call any loaded function (CVE-2026-162426,
