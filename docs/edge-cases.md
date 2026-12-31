@@ -5,7 +5,7 @@ Each unusual case, what happens, and why, so that anyone can check that it is wh
 - **Both functions do the same** unless a row says otherwise, and so do pure Perl and Data::Dig::XS.
 - **"Stops"** means that the walk ends there and returns nothing: `()` in list context, `undef` in scalar context.
 - **Dies** messages are cut short. Perl's own wording varies by version.
-- **Test** names the file in `t/` that covers the case. `30` is `30-walk.pl`, which runs for both functions, `10` is `10-dig_m.t`, `20` is `20-dig.t` and `40` is `40-callers-eval-error.t`. `caveats` is `caveats.t` in `xt/`. **None** means that nothing would fail if the behavior changed. Those cases, and the ones tested only in part, were looked at in [#136](https://github.com/tmhall/perl-Data-Dig/issues/136) and don't need a test: most are Perl's own behavior, or unlikely to come up.
+- **Test** names the file in `t/` that covers the case. `30` is `30-walk.pl`, which runs for both functions, `10` is `10-dig_m.t`, `20` is `20-dig.t`, `40` is `40-callers-eval-error.t` and `80` is `80-security.t`. `caveats` is `caveats.t` in `xt/`. **None** means that nothing would fail if the behavior changed. Those cases, and the ones tested only in part, were looked at in [#136](https://github.com/tmhall/perl-Data-Dig/issues/136) and don't need a test: most are Perl's own behavior, or unlikely to come up.
 
 Each case has a number: its section's letter, then its place, such as A4 for the fourth under Arrays. A number is permanent: a new case goes at the end of its section, and a removed one leaves a gap.
 
@@ -98,7 +98,7 @@ In the examples, `$order` is an object, and `$list` is `[ 10, 20, 30 ]`.
 | M10 | It calls `dig` itself | Works | The walks share nothing | None |
 | M11 | It asks `caller` who called it | `Data::Dig`. With XS, the package that called `dig` | A limit of pure Perl; in the POD's CAVEATS | caveats |
 | M12 | It dies, and there is a `$SIG{__DIE__}` handler | The handler runs twice. With XS, once | Pure Perl catches the error and throws it again; in the POD's CAVEATS | caveats |
-| M13 | The step is `Other::name`, or `Other'name`, the old way to write it | Dies: `a step can't name a package`. On a hash, `dig` reads the key | Perl would call that sub, `CORE::readpipe` included, whatever the start is ([#166](https://github.com/tmhall/perl-Data-Dig/issues/166)) | 30, 10; the key: 20 |
+| M13 | The step is `Other::name`, or `Other'name`, the old way to write it | Dies: `a step can't name a package`. On a hash, `dig` reads the key | Perl would call that sub, `CORE::readpipe` included, whatever the start is ([#166](https://github.com/tmhall/perl-Data-Dig/issues/166)) | 30, 10; `CORE::readpipe`: 80; the key: 20 |
 | M14 | The step is `SUPER::name` | Dies the same way | It would look in the parents of `Data::Dig`, as Perl resolves `SUPER` where the call is compiled | None |
 
 ### M3. A method that runs `last`, `next` or `redo`
