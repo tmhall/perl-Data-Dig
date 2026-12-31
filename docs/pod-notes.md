@@ -4,7 +4,7 @@ What proves each claim in the POD of `lib/Data/Dig.pm`, and the wording that was
 
 ## Claims
 
-In the order of the POD's sections. A section that isn't here claims nothing.
+In the order of the POD's sections. A section that isn't here claims nothing about the module.
 
 - **Proof** is a test file, with the subtest where that helps, or a check done by hand. `t/30-walk.pl` runs for both `dig` and `dig_m`.
 - **Checked against** and **Recheck when** are for checks done by hand. A test needs neither, since it fails when its claim stops being true. CI runs `t/` on every Perl with the pure-Perl version, and `xt/` on the latest.
@@ -41,40 +41,23 @@ In the order of the POD's sections. A section that isn't here claims nothing.
 | SEE ALSO | Syntax::Infix::OptionalChain adds a `?->` operator, for Perl 5.38 and later | Its POD and prerequisites, read | 1.00 | It has a new release |
 | SEE ALSO | Try::Chain runs the plain chain in a block and breaks at `undef` | Its POD, read | 0.005 | It has a new release |
 | SEE ALSO | Data::Dig::Alternatives says what each does with a mistake, and Data::Dig::FromRuby where `dig` differs from Ruby's, and why | Both pages, read | 1.001 before its release (e34936e) | Either page changes |
-| SUPPORT to LICENSE | The links work | By hand, each opened | 2026-12-30 | The repository moves |
 
 ## Choices
 
-Wording, and things left out, that a later edit could easily undo. None of it is fixed for good, but a change is Miller's call.
+What Miller asked for in the POD's wording, and what was changed and then put back. None of it is fixed for good, but a change is Miller's call.
 
 ### Wording
 
 - **The SYNOPSIS opens with a line of use and no comment above it**, ending in `|| 'unknown'`. It is `||` and not `//` because Data::Dig supports Perl 5.8 ([#148](https://github.com/tmhall/perl-Data-Dig/issues/148)). The guarded chain comes below it, as a comment, to show what `dig` replaces ([#152](https://github.com/tmhall/perl-Data-Dig/issues/152)).
-- **The `dig` and `dig_m` examples match line for line**, including `dig_m( $hashref, 'key' )`, which dies: it shows where the two differ most (#148).
 - **"What *each step* is"**, not "a step", in the SYNOPSIS. Its examples take one step each, which would hide that a walk can have several (#148).
 - **DESCRIPTION ends with "A mistake in the code ... still dies".** It is the reason to choose `dig` over the alternatives (#152).
 - **The warning about untrusted steps is in FUNCTIONS**, beside the words "may come from data", not in CAVEATS ([#129](https://github.com/tmhall/perl-Data-Dig/issues/129)).
 - **`$start` means only the starting value.** What a later step is taken on is "the result of the step before" (#152).
-- **Bold is only in the lists under `dig` and `dig_m`**, on the kind of value or step a reader looks for (#152).
-- **`dig_m` ends with when to use it**, not with how strict it is next to `dig` (#152).
-- **Stopping explains `(undef)`**, since it is why "before the last step" matters ([#66](https://github.com/tmhall/perl-Data-Dig/issues/66)). It compares with `&&` by name, as no section explains the guarded chain any more (#152).
 - **Two short sentences stay**, since nothing else says what they do: "With no steps, `$start` is returned" and "exception objects included". Both were cut once and put back ([#48](https://github.com/tmhall/perl-Data-Dig/issues/48)).
-- **Exceptions divides errors by where they come from**, the step itself or the code it runs. "Nothing is trapped" was false, as every walk runs in an `eval`, and "Perl's own errors" wasn't the rule (#66).
-- **"The XS version" and "the pure-Perl version"**, the same names as in Data::Dig::XS's POD ([#144](https://github.com/tmhall/perl-Data-Dig/issues/144)).
-- **Methods written in C are in CAVEATS**, not Exceptions, since only the pure-Perl version prefixes their messages (#152).
 - **Stopping, Context and Exceptions are under FUNCTIONS**, with no heading such as BEHAVIOR SHARED BY BOTH, and METHODS comes after them, beside the XS section (#152).
-- **Each section names `dig` or `dig_m` before it says "the walk"**, so it reads on its own for someone who followed a link ([#85](https://github.com/tmhall/perl-Data-Dig/issues/85)).
-- **SEE ALSO opens each paragraph with the link to our own page**, and puts Perl before Ruby. It says that Data::Dig::Alternatives covers what each does with a mistake, not when to use each (#152).
 
 ### Left out
 
 - **From DESCRIPTION:** the guarded chain, what plain Perl does at `undef`, how `dig` and `dig_m` differ, and the minimum Perl. The SYNOPSIS, the functions' own sections and `README.md` have them (#152).
 - **From the SYNOPSIS:** calling `dig` as a method. FUNCTIONS has it ([#131](https://github.com/tmhall/perl-Data-Dig/issues/131)).
-- **A `=head3` for each argument.** `dig( $start, @steps )` describes itself (#48).
-- **Errors for a mistake in the call:** an `undef` or reference step, and a misspelled import tag. The message says enough (#48).
-- **The steps that `dig` and `dig_m` refuse:** one on a string, and a method step that names a package. The messages explain them ([#166](https://github.com/tmhall/perl-Data-Dig/issues/166)).
-- **Reasons for the design,** such as why `0` doesn't stop the walk (#48).
-- **How the XS version differs.** Only people who install it are affected, so Data::Dig::XS's CAVEATS has the list ([#118](https://github.com/tmhall/perl-Data-Dig/issues/118), #144).
-- **What the `caller` caveat leads to:** a step can't call a method that checks `caller` to be private (#129).
-- **Data::Diver,** from SEE ALSO. It calls no methods and was last released in 2005 ([#24](https://github.com/tmhall/perl-Data-Dig/issues/24)).
-- **The differences from Ruby.** They are long and matter only to Ruby users, so they have a page of their own ([#41](https://github.com/tmhall/perl-Data-Dig/issues/41)).
+- **How the XS version differs.** Only people who install it are affected, so Data::Dig::XS's CAVEATS has the list ([#118](https://github.com/tmhall/perl-Data-Dig/issues/118), [#144](https://github.com/tmhall/perl-Data-Dig/issues/144)).
