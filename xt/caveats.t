@@ -56,10 +56,10 @@ subtest 'a $SIG{__DIE__} handler runs twice when a step dies' => sub {
             my $steps = $case->{steps};
             my $why   = $case->{why};
 
-            my $times_handled = 0;
-
             my $outcome = do {
+                my $times_handled = 0;
                 local $SIG{__DIE__} = sub { $times_handled++ };
+
                 eval { $function->( $order, @$steps ); 1 } ? 'lived' : $times_handled;
             };
 
