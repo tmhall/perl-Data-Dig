@@ -32,6 +32,11 @@ $Carp::Internal{ (__PACKAGE__) }++;    ## no critic (ProhibitPackageVars) the wa
 # matching a qr object costs more on each match than calling a sub.
 my $ARRAY_INDEX_RE = qr/\A-?[0-9]+\z/;
 
+# A method name that names a package, as in Other::name or, the old way,
+# Other'name. Perl calls that package's function, or a CORE:: one, whatever the
+# call is made on. No other character does this. Matched with /o, as above.
+my $NAMES_A_PACKAGE_RE = qr/::|'/;
+
 # Exporter::Tiny takes an unknown tag, such as a misspelled :all, as an
 # option for a subclass, and imports nothing: die instead. Its own tags pass.
 sub _exporter_expand_tag {    ## no critic (Subroutines::ProhibitUnusedPrivateSubroutines) called by Exporter::Tiny
@@ -121,9 +126,7 @@ sub _dig_generic {    ## no critic (RequireArgUnpacking ProhibitExcessComplexity
                     ? blessed $start
                     : $step_value !~ /$ARRAY_INDEX_RE/o;
 
-                # Perl would call that package's function, or a CORE:: one,
-                # whatever the start is
-                if ( $is_method_call && $step_value =~ / :: | ' /x ) {
+                if ( $is_method_call && $step_value =~ /$NAMES_A_PACKAGE_RE/o ) {
                     die "a step can't name a package";
                 }
 
