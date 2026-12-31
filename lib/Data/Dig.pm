@@ -337,10 +337,8 @@ method, still dies.
 =head1 FUNCTIONS
 
 C<dig> and C<dig_m> each take a starting value, C<$start>, and a list of steps,
-C<@steps>, which may come from data: C<dig( $obj, @$steps )>. A step can call
-any method of an object, or of a class that C<dig_m> starts from, so don't take
-steps from a user unchecked. A method step can't name a package, as in
-C<Other::name>; it croaks.
+C<@steps>, which may come from data: C<dig( $obj, @$steps )>. A step on an
+object can call any of its methods, so don't take steps from a user unchecked.
 
 Either one also works as a method once imported into a class:
 C<$obj-E<gt>dig(qw(a b c))>.
@@ -374,10 +372,6 @@ negative. A step that isn't an integer croaks.
 
 =back
 
-A step on anything else, such as a string, croaks. To start from a class name,
-use C<dig_m>, or call the first method yourself:
-C<dig( My::Merchant-E<gt>current, 'default_currency' )>.
-
 Walking never autovivifies.
 
 =head2 dig_m
@@ -398,8 +392,7 @@ array references, array-based objects and objects that overload C<@{}>.
 
 =back
 
-C<$start> may be a string, which Perl takes as a class name. A step on any later
-string croaks.
+C<$start> may be a class name.
 
 Use C<dig_m> to walk objects, such as ORM rows, where meeting a plain hash is a
 mistake: it croaks rather than reading a key.
@@ -433,9 +426,7 @@ C<scalar>, so a stop gives C<undef> rather than an empty list:
 
 =head2 Exceptions
 
-Except for the steps they refuse themselves, C<dig> and C<dig_m> throw what
-plain Perl would throw for the same step. They don't check C<can> first, so
-C<AUTOLOAD> methods work.
+C<dig> and C<dig_m> don't check C<can> first, so C<AUTOLOAD> methods work.
 
 An error from the step itself, such as a missing method or the wrong kind of
 reference, is rethrown from the caller's line, naming the step and its number,
