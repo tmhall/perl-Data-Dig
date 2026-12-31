@@ -74,7 +74,7 @@ subtest "$function_name(..., undef or reference step, ...) throws" => sub {
 };
 
 subtest "$function_name(undef or lone start, ...) returns" => sub {
-    plan tests => 3;
+    plan tests => 4;
 
     my $test_data = Local::TestData->new;
 
@@ -109,6 +109,16 @@ subtest "$function_name(undef or lone start, ...) returns" => sub {
         start_def         => 0,
         steps             => [],
         expected_returned => [0],
+    );
+
+    # Returning the start would give (undef)
+    dig_generic_is(
+        test_data         => $test_data,
+        function_name     => $function_name,
+        why               => 'no steps and an undef start returns nothing',
+        start_def         => undef,
+        steps             => [],
+        expected_returned => [],
     );
 };
 

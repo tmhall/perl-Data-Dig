@@ -1,7 +1,7 @@
 use strict;
 use warnings;
 
-use Test::More tests => 10;
+use Test::More tests => 11;
 
 use FindBin ();
 
@@ -204,6 +204,34 @@ subtest 'dig(unblessed ARRAY, ...) returns' => sub {
         steps             => [5],
         expected_returned => [undef],
     );
+};
+
+subtest 'dig(unblessed ARRAY, ...) never autovivifies' => sub {
+    plan tests => 2;
+
+    my $test_data = Local::TestData->new;
+
+    # Shared, so building it after the walk gives the array dig walked through
+    my $items_def = $test_data->define_data(
+        name   => 'items',
+        value  => ['first'],
+        shared => 1,
+    );
+
+    dig_is(
+        test_data         => $test_data,
+        why               => 'an index past the end part-way stops the walk',
+        start_def         => $items_def,
+        steps             => [qw(2 name)],
+        expected_returned => [],
+    );
+
+    my $items           = $test_data->build($items_def);
+    my $expected_items  = ['first'];
+    my $formatted_items = $test_data->format_value($expected_items);
+    my $test_name       = "\$items is still $formatted_items: walking past the end never autovivifies an element";
+
+    is_deeply( $items, $expected_items, $test_name );
 };
 
 subtest 'dig(unblessed ARRAY, ...) throws' => sub {

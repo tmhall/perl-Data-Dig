@@ -6,6 +6,7 @@ Notes for people working on Data::Dig: what it is for, how it behaves in unusual
 
 - [use-cases.md](use-cases.md): what `dig` and `dig_m` are for, with an example of each use, what to watch for, and what they aren't for.
 - [edge-cases.md](edge-cases.md): each unusual case, what happens, why, and the test that covers it, if there is one.
+- [pod-notes.md](pod-notes.md): what proves each claim in the POD of `lib/Data/Dig.pm`, and the wording and omissions chosen on purpose. Read it before changing the POD.
 
 ## Research on Ruby's `dig`
 
